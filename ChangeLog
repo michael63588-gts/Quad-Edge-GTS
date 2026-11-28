@@ -1,3 +1,9 @@
+2026-11-28  makefiles for OW for the tools
+
+    * makefile.wat: new option to build just tools and tools added 
+    to the default make.
+
+    * tools/makefile.wat added to match test and examples.
 2026-11-27  qegts.h
 
 	* src/qegts.h: new header with the quad-edge, crust/skeleton and
