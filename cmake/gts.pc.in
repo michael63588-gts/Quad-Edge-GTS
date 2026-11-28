@@ -1,0 +1,11 @@
+prefix=@CMAKE_INSTALL_PREFIX@
+exec_prefix=${prefix}
+libdir=${prefix}/@CMAKE_INSTALL_LIBDIR@
+includedir=${prefix}/@CMAKE_INSTALL_INCLUDEDIR@
+
+Name: GTS
+Description: GNU Triangulated Surface Library, with quad-edge, crust and skeleton, and terrain refinement extensions
+Version: @GTS_VERSION@
+Requires: glib-2.0
+Libs: -L${libdir} -lgts @GTS_PC_MATH@
+Cflags: -I${includedir}
