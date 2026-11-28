@@ -1,3 +1,66 @@
+2026-11-27  qegts.h
+
+	* src/qegts.h: new header with the quad-edge, crust/skeleton and
+	terrain-refinement declarations, which were at the end of gts.h.
+	gts.h is now the upstream header. Installed with gts.h; qedge.c,
+	crust.c, terrain.c, the tests and the examples include qegts.h.
+
+	* src/makefile.wat: copies qegts.h for the programs; makes src\config.h
+	from config.h.win32 as makefile.msc does.
+
+2026-11-11  terrainrefine example, reproducible refinement
+
+	* examples/terrainrefine.c: new stand-alone application: reads a GTS
+	TIN or an x y z point list, refines it with gts_terrain_enrich_surface()
+	and writes the result (full precision, canonical order) as GTS, with
+	optional point and skeleton listings and all the refinement options.
+
+	* src/qedge.c (gts_qemesh_new_from_surface): faces are numbered, and
+	started at their lowest vertex, in an order that depends only on their
+	coordinates. Everything computed by index on the mesh (crust, skeleton,
+	terrain refinement) no longer varies from run to run with the memory
+	addresses of the objects.
+
+	* src/terrain.c (select_vertices): ties in x broken by y and z.
+
+	* test/qedge/terraintest.c: test_reproducible().
+
+2026-11-11  contours example
+
+2026-11-04  CMake build
+
+	* CMakeLists.txt, cmake/, README.cmake: CMake build of the library,
+	tools, examples and the quad-edge, crust and terrain test programs,
+	as an alternative to autotools.
+
+2026-11-01  terrain refinement with the skeleton
+
+	* src/terrain.c, src/gts.h: estimation of elevations on the skeleton
+	of a contour-line TIN, insertion in the triangulation to break up flat
+	triangles (peaks, pits, ridges, valleys), slope at contour segments,
+	boundary residuals (gts_terrain_enrich_surface, ...).
+	* src/Makefile.am, src/Makefile.in (by hand), src/makefile.msc,
+	src/gts.def: build terrain.c.
+	* test/qedge/terraintest.c: tests against analytic terrains.
+
+2026-11-01  one-step crust and skeleton
+
+	* src/crust.c, src/gts.h: Gold-Snoeyink crust and skeleton extraction
+	(gts_crust_test, gts_qemesh_crust_skeleton, gts_surface_crust_skeleton,
+	...) with exact predicates; GtsQuadEdge gets a flags field.
+	* src/Makefile.am, src/Makefile.in (by hand), src/makefile.msc,
+	src/gts.def: build crust.c.
+	* test/qedge/crusttest.c, gen_vectors.py: tests.
+
+2026-11-01  quad-edge extension
+
+	* src/qedge.c, src/gts.h: Guibas-Stolfi quad-edge data structure
+	(GtsQEdge, GtsQuadEdge, GtsQFace, GtsQEMesh), conversion from and to
+	GtsSurface, validation, edge swap.  See README.quadedge.
+	* src/Makefile.am, src/Makefile.in (edited by hand), src/makefile.msc,
+	src/gts.def: build qedge.c.
+	* test/qedge: tests.
+
 Fri Nov 30 01:17:32 CET 2012  Release
   tagged 2012-07-08
 

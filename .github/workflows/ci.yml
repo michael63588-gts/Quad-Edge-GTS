@@ -1,0 +1,39 @@
+# Not run by the author when written: check the first run and adjust.
+name: build-and-test
+on: [push, pull_request]
+
+jobs:
+  autotools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libglib2.0-dev pkg-config
+      - name: configure and build
+        run: |
+          export CFLAGS="-O1 -g -w $(pkg-config --cflags glib-2.0) -DGLIB_DISABLE_DEPRECATION_WARNINGS"
+          ./configure --disable-shared
+          make -j"$(nproc)"
+      - name: qegts tests
+        run: make -C test/qedge check
+
+  cmake:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libglib2.0-dev pkg-config cmake ninja-build
+      - run: cmake -S . -B build -G Ninja -DGTS_BUILD_EXAMPLES=ON -DGTS_BUILD_TESTS=ON
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y libglib2.0-dev pkg-config cmake ninja-build
+      - run: >
+          cmake -S . -B build -G Ninja -DGTS_BUILD_TESTS=ON
+          -DCMAKE_C_FLAGS="-fsanitize=address,undefined -fno-omit-frame-pointer -g"
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
+        env:
+          ASAN_OPTIONS: detect_leaks=0
