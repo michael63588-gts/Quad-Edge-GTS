@@ -4,6 +4,7 @@
     to the default make.
 
     * tools/makefile.wat added to match test and examples.
+
 2026-11-27  qegts.h
 
 	* src/qegts.h: new header with the quad-edge, crust/skeleton and
