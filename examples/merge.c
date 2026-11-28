@@ -35,8 +35,13 @@ int main (int argc, char * argv[])
   gboolean verbose = FALSE;
   int c = 0;
 
+#ifdef _MSC_VER
+    // Map "POSIX" to "C" because MSVC's setlocale doesn't understand "POSIX"
+    setlocale(LC_ALL, "C");
+#else
   if (!setlocale (LC_ALL, "POSIX"))
     g_warning ("cannot set locale to POSIX");
+#endif
 
   /* parse options using getopt */
   while (c != EOF) {

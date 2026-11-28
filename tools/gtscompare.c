@@ -225,8 +225,13 @@ int main (int argc, char * argv[])
   gdouble delta, v1, v2, l1, l2;
   GtsBBox * bbox;
 
+#ifdef _MSC_VER
+    // Map "POSIX" to "C" because MSVC's setlocale doesn't understand "POSIX"
+    setlocale(LC_ALL, "C");
+#else
   if (!setlocale (LC_ALL, "POSIX"))
     g_warning ("cannot set locale to POSIX");
+#endif
 
   colormap = colormap_red_blue (); /* default */
   while (c != EOF) {

@@ -56,8 +56,13 @@ int main (int argc, char * argv[])
   GtsSurface * s;
   GtsFile * fp;
 
+#ifdef _MSC_VER
+    // Map "POSIX" to "C" because MSVC's setlocale doesn't understand "POSIX"
+    setlocale(LC_ALL, "C");
+#else
   if (!setlocale (LC_ALL, "POSIX"))
     g_warning ("cannot set locale to POSIX");
+#endif
 
   while (c != EOF) {
 #ifdef HAVE_GETOPT_LONG

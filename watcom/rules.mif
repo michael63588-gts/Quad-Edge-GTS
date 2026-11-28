@@ -1,0 +1,57 @@
+# rules.mif -- generic targets and rules of the Open Watcom v2 build of GTS
+#
+# Included at the end of a component makefile.wat (src, examples, test\*),
+# after watcom.mif.
+#
+# Outer pass (in the component directory): create the ow\ subdirectory and run
+# the same makefile.wat again inside it with OW_INNER=1. Everything that is
+# built (objects, gts.lib, programs, linker files) goes there, so the objects
+# and programs of the MSVC build next to the sources are never touched.
+# "clean" just removes ow\.
+#
+# Inner pass (in ow\): sources are found in the parent directory; the
+# component makefile lists its targets and sets CFLAGS, PROG_OBJS, PROG_LIBS.
+
+!ifndef OW_INNER
+
+all: .SYMBOLIC
+	@if not exist $(OW_OUT) mkdir $(OW_OUT)
+	@cd $(OW_OUT)
+	wmake -h -f ..\makefile.wat OW_INNER=1 $(OW_FWD) all
+	@cd ..
+
+check: .SYMBOLIC
+	@if not exist $(OW_OUT) mkdir $(OW_OUT)
+	@cd $(OW_OUT)
+	wmake -h -f ..\makefile.wat OW_INNER=1 $(OW_FWD) check
+	@cd ..
+
+# wmake runs RMDIR itself and does not know /s /q: hand it to cmd.exe
+clean: .SYMBOLIC
+	@if exist $(OW_OUT) cmd /c rmdir /s /q $(OW_OUT)
+
+# everything from scratch (wmake -a is not handed down to the inner pass)
+rebuild: clean all .SYMBOLIC
+	@%null
+
+!else
+
+.ERASE
+
+# sources live in the component directory, one level up
+.c: ..
+
+.c.obj: .AUTODEPEND
+	$(CC) $(CFLAGS) -fo=$^@ ..\$^&.c
+
+# a program: <name>.obj, the extra objects PROG_OBJS, the libraries PROG_LIBS
+.obj.exe:
+	@%create $^&.lnk
+	@%append $^&.lnk system nt
+	@%append $^&.lnk $(OW_LOPT)
+	@%append $^&.lnk name $^@
+	@for %i in ($^&.obj $(PROG_OBJS)) do @%append $^&.lnk file %i
+	@for %i in ($(PROG_LIBS)) do @%append $^&.lnk library %i
+	$(LD) $(OW_LDEBUG) @$^&.lnk
+
+!endif

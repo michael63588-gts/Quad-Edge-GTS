@@ -15,11 +15,28 @@
  * License along with this library; if not, write to the
  * Free Software Foundation, Inc., 59 Temple Place - Suite 330,
  * Boston, MA 02111-1307, USA.
+ *
  */
+#pragma once
+
+#define _CRT_SECURE_NO_WARNINGS
 
 #include "config.h"
 
-#ifdef HAVE_FPU_CONTROL_H
+#if defined (__WATCOMC__) && defined (__386__)
+/* Open Watcom (x87): round to double precision, as for MSVC and MinGW */
+#  include <float.h>
+#  if !defined (_PC_53) && defined (PC_53)
+#    define _PC_53  PC_53
+#  endif
+#  if !defined (_MCW_PC) && defined (MCW_PC)
+#    define _MCW_PC MCW_PC
+#  endif
+   static unsigned int fpu_init;
+#  define FPU_ROUND_DOUBLE (fpu_init = _control87 (0, 0),\
+                            _control87 (_PC_53, _MCW_PC))
+#  define FPU_RESTORE      (_control87 (fpu_init, ~0U))
+#elif defined (HAVE_FPU_CONTROL_H)
 #  include <fpu_control.h>
 #  ifdef _FPU_EXTENDED
 #   if !defined(__alpha__) || !defined(__GLIBC__)

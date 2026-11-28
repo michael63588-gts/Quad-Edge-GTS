@@ -658,8 +658,13 @@ int main (int argc, char * argv[])
   guint niso = 0;
   gboolean gnuplot = FALSE;
 
+#ifdef _MSC_VER
+    // Map "POSIX" to "C" because MSVC's setlocale doesn't understand "POSIX"
+    setlocale(LC_ALL, "C");
+#else
   if (!setlocale (LC_ALL, "POSIX"))
     g_warning ("cannot set locale to POSIX");
+#endif
 
   colormap = colormap_jet (); /* default */
   while (c != EOF) {

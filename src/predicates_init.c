@@ -22,6 +22,10 @@
  * adapted from predicates.c by Jonathan Richard Shewchuk
  */
 
+#pragma once
+
+#define _CRT_SECURE_NO_WARNINGS
+
 #include <stdio.h>
 
 /* FPU control. We MUST have only double precision (not extended precision) */

@@ -1,0 +1,85 @@
+## Makefile for building the GTS example programs with Microsoft C
+## Use: nmake -f makefile.msc check
+
+################################################################
+
+# Nothing much configurable below
+
+# No general LDFLAGS needed
+LDFLAGS = /link
+INSTALL = copy
+CP = copy
+RM = del
+
+# cl -? describes the options
+CC = cl -fp:precise -W3 -MD -nologo
+#CC = cl -G5 -GF -Ox -W3 -MD -nologo
+
+# No general LDFLAGS needed
+LDFLAGS = /link
+
+
+GTS_VER = 0.7.6
+
+GLIB_PREFIX = C:\dev\glib-dev_2.26.1-1_win64
+GLIB_VERSION = 2.0
+
+# Compiler and Linker flags for x64
+CFLAGSG = /I. -DHAVE_CONFIG_H /nologo /O2 /W3 /MD \
+         /I"$(GLIB_PREFIX)\include\glib-$(GLIB_VERSION)"\
+         /I"$(GLIB_PREFIX)\lib\glib-$(GLIB_VERSION)\include"
+
+LIBS = "$(GLIB_PREFIX)\lib\glib-$(GLIB_VERSION).lib"\
+       "$(GLIB_PREFIX)\lib\gobject-$(GLIB_VERSION).lib"\
+	   "$(GLIB_PREFIX)\lib\gio-$(GLIB_VERSION).lib"\
+       "C:\bin\GTS-$(GTS_VER).lib"
+
+
+
+
+
+
+CFLAGS = -I. -I C:/bin -DHAVE_CONFIG_H -DHAVE_GETOPT_H -DHAVE_GETOPT_LONG -DNATIVE_WIN32 -fp:precise -W3 -MD -nologo
+#CFLAGS = -I. -DHAVE_CONFIG_H -DHAVE_GETOPT_H -DHAVE_GETOPT_LONG -DNATIVE_WIN32 -G5 -GF -Ox -W3 -MD -nologo
+
+
+EXAMPLES = \
+    gtsset.c      \
+	.\..\examples\cartesian.exe	\
+	.\..\examples\cleanup.exe	\
+    .\..\examples\coarsen.exe   \
+	.\..\examples\delaunay.exe	\
+	.\..\examples\gtsset.exe	\
+	.\..\examples\gtstoc.exe	\
+	.\..\examples\iso.exe     	\
+	.\..\examples\merge.exe    	\
+	.\..\examples\oocs.exe		\
+    .\..\examples\optimize.exe  \
+	.\..\examples\partition.exe	\
+	.\..\examples\refine.exe	\
+	.\..\examples\smooth.exe	\
+    .\..\examples\sphere.exe      \
+	.\..\examples\split.exe		\
+    .\..\examples\stripe.exe      \
+	.\..\examples\transform.exe	\
+	.\..\examples\traverse.exe	\
+	.\..\examples\volume.exe
+
+all : \
+    config.h \
+	$(EXAMPLES)
+
+gtsset.c :
+    $(CP) .\..\examples\set.c .\..\examples\gtsset.c
+
+config.h: 
+	$(CP) .\..\src\config.h.win32 .\config.h
+
+.c.exe :
+	$(CC) $(CFLAGS) -c $<
+	$(CC) $(CFLAGS) -Fe$@ $< getopt.c getoptl.c $(LIBS) $(LDFLAGS) /subsystem:console
+#	$(CC) $(CFLAGS) -Fe$@ $<  glib-1.3.lib gts-0.7.lib $(LDFLAGS) /subsystem:console
+
+clean:
+	del *.obj
+	

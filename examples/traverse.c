@@ -181,8 +181,13 @@ int main (int argc, char * argv[])
   int c = 0;
   gboolean verbose = FALSE;
 
+#ifdef _MSC_VER
+    // Map "POSIX" to "C" because MSVC's setlocale doesn't understand "POSIX"
+    setlocale(LC_ALL, "C");
+#else
   if (!setlocale (LC_ALL, "POSIX"))
     g_warning ("cannot set locale to POSIX");
+#endif
 
   colormap = colormap_red_blue (); /* default */
 

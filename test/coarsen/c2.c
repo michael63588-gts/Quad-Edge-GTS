@@ -72,10 +72,14 @@ static gdouble edge_volume_cost (GtsEdge * e, GtsVertex * v)
   return cost/36.;
 }
 
+/* gts_volume_optimized_vertex() needs its parameters (the defaults of
+   examples/coarsen.c); it used to be called here without them */
+static GtsVolumeOptimizedParams c2_params = { 0.5, 0.5, 0. };
+
 static GtsVertex * edge_collapse (GtsSurface * s,
 				  GtsEdge * e,
-				  GtsVertex * (*midvertex) (GtsEdge *,
-							    GtsVertexClass *))
+				  GtsCoarsenFunc midvertex,
+				  gpointer data)
 {
   GtsVertex  * v1 = GTS_SEGMENT (e)->v1, * v2 = GTS_SEGMENT (e)->v2, * mid;
   GtsSplit * vs;
@@ -87,7 +91,7 @@ static GtsVertex * edge_collapse (GtsSurface * s,
     return NULL;
   }
 
-  mid = (*midvertex) (e, s->vertex_class);
+  mid = (*midvertex) (e, s->vertex_class, data);
   o1 = GTS_OBJECT (v1);
   o2 = GTS_OBJECT (v2);
   vs = gts_split_new (gts_split_class (), mid, o1, o2);
@@ -182,7 +186,8 @@ int main (int argc, char * argv[])
   fprintf (stderr, "volume: %g\n", gts_surface_volume (surface));
 
 #if 1
-  v = edge_collapse (surface, e7, gts_volume_optimized_vertex);
+  v = edge_collapse (surface, e7, 
+		     (GtsCoarsenFunc) gts_volume_optimized_vertex, &c2_params);
 #else
   v = gts_volume_optimized_vertex (e7, gts_vertex_class ());
   fprintf (stderr, "(%g, %g, %g) edge cost: %g cost: %g\n", 

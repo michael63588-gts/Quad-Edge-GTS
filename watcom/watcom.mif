@@ -1,0 +1,105 @@
+# watcom.mif -- common settings for the Open Watcom v2 (wmake) build of GTS
+#
+# Included by every makefile.wat; it defines macros only, no targets.
+# Before it is included the makefile sets OW_TOP, the path from its own
+# directory to the top of the source tree. See README.watcom.
+#
+# Override any of these on the wmake command line, for example
+#   wmake -f makefile.wat GLIB_PREFIX=D:\glib-dev_2.28.8-1_win32 DEBUG=1
+# GLIB_PREFIX must be an absolute path without spaces.
+
+# ---------------------------------------------------------------------------
+# Paths. A makefile.wat runs once in its own directory (outer) and then again
+# in its ow\ output subdirectory (inner, OW_INNER=1), one level deeper.
+# ---------------------------------------------------------------------------
+!ifdef OW_INNER
+OW_ROOT = ..\$(OW_TOP)
+!else
+OW_ROOT = $(OW_TOP)
+!endif
+
+# name of the output subdirectory of every component
+OW_OUT = ow
+
+# ---------------------------------------------------------------------------
+# GLib: the 32-bit (win32) GLib dev bundle from
+# https://download.gnome.org/binaries/win32/glib/ -- Open Watcom builds 32-bit
+# programs only, so a win64 bundle cannot be used.
+# GLIB_BIN holds libglib-2.0-0.dll (and intl.dll); it is put on the PATH when
+# the tests are run.
+# ---------------------------------------------------------------------------
+!ifndef GLIB_PREFIX
+#GLIB_PREFIX = C:\dev\glib-dev_2.28.8-1_win32
+GLIB_PREFIX = C:\dev\glib-dev_2.26.1-1_win32
+!endif
+!ifndef GLIB_VERSION
+GLIB_VERSION = 2.0
+!endif
+!ifndef GLIB_BIN
+GLIB_BIN = $(GLIB_PREFIX)\bin
+!endif
+
+GLIB_INC = -i=$(GLIB_PREFIX)\include\glib-$(GLIB_VERSION) -i=$(GLIB_PREFIX)\lib\glib-$(GLIB_VERSION)\include
+GLIB_LIBS = $(GLIB_PREFIX)\lib\glib-$(GLIB_VERSION).lib
+
+# ---------------------------------------------------------------------------
+# Tools
+# ---------------------------------------------------------------------------
+CC = wcc386
+LD = wlink
+LIBR = wlib
+
+# ---------------------------------------------------------------------------
+# Compiler options
+#
+#   -bt=nt      Win32 console target
+#   -6r -fp6    Pentium Pro and later, inline x87 code
+#   -ecc        __cdecl as the default calling convention: GLib is built with
+#               MinGW/MSVC, so every GLib call and every callback handed to
+#               GLib (g_hash_table_foreach, GCompareFunc, ...) must be cdecl
+#   -ei         enums are int-sized, as with MSVC and GCC
+#   -j          char is signed, as with MSVC and GCC
+#   -zp8        MSVC/MinGW structure packing
+#   -za99       C99: mixed declarations and code, inline, // comments
+#   -x          ignore the INCLUDE environment variable, so that the MSVC
+#               headers are never picked up; the Watcom headers are named
+#               explicitly in OW_SYSINC instead
+#   -fi=...     force-include watcom\owcompat.h (log domain, qsort/bsearch)
+# ---------------------------------------------------------------------------
+!ifdef DEBUG
+OW_COPT = -d2 -od
+OW_LDEBUG = debug all
+!else
+OW_COPT = -ox
+OW_LDEBUG =
+!endif
+
+OW_CFLAGS = -q -bt=nt -6r -fp6 -ecc -ei -j -zp8 -za99 -w3 -e25 $(OW_COPT)
+OW_SYSINC = -x -i=$(%WATCOM)\h\nt -i=$(%WATCOM)\h
+OW_FORCE = -fi=$(OW_ROOT)\watcom\owcompat.h
+
+# linker options common to every program
+OW_LOPT = option quiet, caseexact, stack=8m
+
+# ---------------------------------------------------------------------------
+# The library and what the programs need to use it
+# ---------------------------------------------------------------------------
+GTS_SRC = $(OW_ROOT)\src
+GTS_LIB = $(GTS_SRC)\$(OW_OUT)\gts.lib
+
+# gts.h and gtsconfig.h, copied there by the library build. The programs never
+# get src\ on their include path, so that their #include "config.h" can only
+# find watcom\config.h, never the MSVC src\config.h (whatever the order in
+# which wcc386 searches the -i directories).
+GTS_INC = $(GTS_SRC)\$(OW_OUT)\include
+
+# programs: their own directory, the Watcom config.h, gts.h
+OW_PROG_INC = -i=.. -i=$(OW_ROOT)\watcom -i=$(GTS_INC)
+
+# ---------------------------------------------------------------------------
+# Options handed down to the wmake of a subdirectory
+# ---------------------------------------------------------------------------
+OW_FWD = GLIB_PREFIX=$(GLIB_PREFIX) GLIB_VERSION=$(GLIB_VERSION) GLIB_BIN=$(GLIB_BIN)
+!ifdef DEBUG
+OW_FWD += DEBUG=1
+!endif
