@@ -1,4 +1,4 @@
-/* owcompat.h -- force-included (wcc386 -fi=) into every GTS source file
+/* owcompat.h -- force-included (wcc386 -fi=) into every qegts source file
  * compiled with Open Watcom; see watcom\watcom.mif and README.watcom.
  *
  * The Watcom build uses __cdecl as the default calling convention (-ecc),

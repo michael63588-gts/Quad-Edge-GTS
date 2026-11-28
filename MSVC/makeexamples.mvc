@@ -48,6 +48,7 @@ EXAMPLES = \
 	.\..\examples\cartesian.exe	\
 	.\..\examples\cleanup.exe	\
     .\..\examples\coarsen.exe   \
+    .\..\examples\contours.exe  \
 	.\..\examples\delaunay.exe	\
 	.\..\examples\gtsset.exe	\
 	.\..\examples\gtstoc.exe	\
@@ -61,6 +62,7 @@ EXAMPLES = \
     .\..\examples\sphere.exe      \
 	.\..\examples\split.exe		\
     .\..\examples\stripe.exe      \
+	.\..\examples\terrainrefine.exe	\
 	.\..\examples\transform.exe	\
 	.\..\examples\traverse.exe	\
 	.\..\examples\volume.exe

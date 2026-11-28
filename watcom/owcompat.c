@@ -1,4 +1,4 @@
-/* owcompat.c -- run-time helpers of the Open Watcom build of GTS.
+/* owcompat.c -- run-time helpers of the Open Watcom build of qegts.
  * Compiled into gts.lib; see owcompat.h.
  */
 #include "owcompat.h"

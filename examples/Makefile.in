@@ -41,7 +41,7 @@ noinst_PROGRAMS = set$(EXEEXT) volume$(EXEEXT) cleanup$(EXEEXT) \
 	oocs$(EXEEXT) partition$(EXEEXT) traverse$(EXEEXT) \
 	cartesian$(EXEEXT) split$(EXEEXT) smooth$(EXEEXT) \
 	sphere$(EXEEXT) stripe$(EXEEXT) optimize$(EXEEXT) \
-	merge$(EXEEXT)
+	merge$(EXEEXT) contours$(EXEEXT) terrainrefine$(EXEEXT)
 subdir = examples
 DIST_COMMON = $(srcdir)/Makefile.am $(srcdir)/Makefile.in
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -84,6 +84,14 @@ iso_SOURCES = iso.c
 iso_OBJECTS = iso.$(OBJEXT)
 iso_LDADD = $(LDADD)
 iso_DEPENDENCIES = $(top_builddir)/src/libgts.la
+contours_SOURCES = contours.c
+contours_OBJECTS = contours.$(OBJEXT)
+contours_LDADD = $(LDADD)
+contours_DEPENDENCIES = $(top_builddir)/src/libgts.la
+terrainrefine_SOURCES = terrainrefine.c
+terrainrefine_OBJECTS = terrainrefine.$(OBJEXT)
+terrainrefine_LDADD = $(LDADD)
+terrainrefine_DEPENDENCIES = $(top_builddir)/src/libgts.la
 merge_SOURCES = merge.c
 merge_OBJECTS = merge.$(OBJEXT)
 merge_LDADD = $(LDADD)
@@ -149,14 +157,14 @@ CCLD = $(CC)
 LINK = $(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) \
 	--mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) \
 	$(LDFLAGS) -o $@
-SOURCES = cartesian.c cleanup.c coarsen.c delaunay.c gtstoc.c \
+SOURCES = cartesian.c cleanup.c coarsen.c contours.c delaunay.c gtstoc.c \
 	happrox.c iso.c merge.c oocs.c optimize.c partition.c refine.c \
-	set.c smooth.c sphere.c split.c stripe.c transform.c \
-	traverse.c volume.c
-DIST_SOURCES = cartesian.c cleanup.c coarsen.c delaunay.c gtstoc.c \
+	set.c smooth.c sphere.c split.c stripe.c terrainrefine.c \
+	transform.c traverse.c volume.c
+DIST_SOURCES = cartesian.c cleanup.c coarsen.c contours.c delaunay.c gtstoc.c \
 	happrox.c iso.c merge.c oocs.c optimize.c partition.c refine.c \
-	set.c smooth.c sphere.c split.c stripe.c transform.c \
-	traverse.c volume.c
+	set.c smooth.c sphere.c split.c stripe.c terrainrefine.c \
+	transform.c traverse.c volume.c
 ETAGS = etags
 CTAGS = ctags
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
@@ -413,6 +421,12 @@ iso$(EXEEXT): $(iso_OBJECTS) $(iso_DEPENDENCIES)
 merge$(EXEEXT): $(merge_OBJECTS) $(merge_DEPENDENCIES) 
 	@rm -f merge$(EXEEXT)
 	$(LINK) $(merge_OBJECTS) $(merge_LDADD) $(LIBS)
+contours$(EXEEXT): $(contours_OBJECTS) $(contours_DEPENDENCIES) 
+	@rm -f contours$(EXEEXT)
+	$(LINK) $(contours_OBJECTS) $(contours_LDADD) $(LIBS)
+terrainrefine$(EXEEXT): $(terrainrefine_OBJECTS) $(terrainrefine_DEPENDENCIES) 
+	@rm -f terrainrefine$(EXEEXT)
+	$(LINK) $(terrainrefine_OBJECTS) $(terrainrefine_LDADD) $(LIBS)
 oocs$(EXEEXT): $(oocs_OBJECTS) $(oocs_DEPENDENCIES) 
 	@rm -f oocs$(EXEEXT)
 	$(LINK) $(oocs_OBJECTS) $(oocs_LDADD) $(LIBS)
@@ -463,6 +477,8 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gtstoc.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/happrox.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/iso.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/contours.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/terrainrefine.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/merge.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/oocs.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/optimize.Po@am__quote@

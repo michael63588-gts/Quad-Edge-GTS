@@ -424,3 +424,36 @@ EXPORTS
     gts_vertex_principal_directions
     planeBoxOverlap
     triBoxOverlap
+    gts_qedge_face_size
+    gts_qedge_splice
+    gts_qedge_valence
+    gts_qemesh_add_face
+    gts_qemesh_delete_edge
+    gts_qemesh_destroy
+    gts_qemesh_edge_swap
+    gts_qemesh_euler_characteristic
+    gts_qemesh_is_ok
+    gts_qemesh_make_edge
+    gts_qemesh_new
+    gts_qemesh_new_from_surface
+    gts_qemesh_remove_face
+    gts_qemesh_update_surface
+    gts_qemesh_vertex_edge
+    gts_qface_set_loop
+    gts_qface_vertices
+    gts_crust_test
+    gts_crust_test_boundary
+    gts_qemesh_crust_edges
+    gts_qemesh_crust_skeleton
+    gts_qemesh_delaunay_violation
+    gts_qemesh_skeleton_segments
+    gts_surface_crust_skeleton
+    gts_terrain_enrich_surface
+    gts_terrain_face_is_flat
+    gts_terrain_flat_faces
+    gts_terrain_params_init
+    gts_terrain_skeleton_destroy
+    gts_terrain_skeleton_new
+    gts_terrain_skeleton_point
+    gts_terrain_skeleton_slopes
+    gts_terrain_skeleton_vertices

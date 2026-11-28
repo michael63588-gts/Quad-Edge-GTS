@@ -1,0 +1,1823 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN""http://www.w3.org/TR/html4/loose.dtd">
+<HTML
+><HEAD
+><TITLE
+>Crust and skeleton</TITLE
+><META
+NAME="GENERATOR"
+CONTENT="Modular DocBook HTML Stylesheet Version 1.79"><LINK
+REL="HOME"
+TITLE="GTS Library Reference Manual"
+HREF="book1.html"><LINK
+REL="UP"
+TITLE="Quad-edge meshes, crust and skeleton, terrain refinement"
+HREF="c20300.html"><LINK
+REL="PREVIOUS"
+TITLE="Quad-edge meshes"
+HREF="gts-quad-edge-meshes.html"><LINK
+REL="NEXT"
+TITLE="Terrain refinement"
+HREF="gts-terrain-refinement.html"><STYLE
+TYPE="text/css"
+>.synopsis, .classsynopsis {
+    background: #eeeeee;
+    border: solid 1px #aaaaaa;
+    padding: 0.5em;
+}
+.programlisting {
+    background: #eeeeff;
+    border: solid 1px #aaaaff;
+    padding: 0.5em;
+}
+.variablelist {
+    padding: 4px;
+    margin-left: 3em;
+}
+.navigation {
+    background: #ffeeee;
+    border: solid 1px #ffaaaa;
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+}
+.navigation a {
+    color: #770000;
+}
+.navigation a:visited {
+    color: #550000;
+}
+.navigation .title {
+    font-size: 200%;
+}</STYLE
+></HEAD
+><BODY
+CLASS="REFENTRY"
+BGCOLOR="#FFFFFF"
+TEXT="#000000"
+LINK="#0000FF"
+VLINK="#840084"
+ALINK="#0000FF"
+><TABLE
+WIDTH="100%"
+CLASS="navigation"
+SUMMARY="Navigation header"
+CELLPADDING="2"
+CELLSPACING="2"
+><TR
+VALIGN="middle"
+><TD
+><A
+ACCESSKEY="p"
+HREF="gts-quad-edge-meshes.html"
+><IMG
+SRC="left.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Prev"></A
+></TD
+><TD
+><A
+ACCESSKEY="u"
+HREF="c20300.html"
+><IMG
+SRC="up.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Up"></A
+></TD
+><TD
+><A
+ACCESSKEY="h"
+HREF="book1.html"
+><IMG
+SRC="home.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Home"></A
+></TD
+><TH
+WIDTH="100%"
+align="center"
+>GTS Library Reference Manual</TH
+><TD
+><A
+ACCESSKEY="n"
+HREF="gts-terrain-refinement.html"
+><IMG
+SRC="right.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Next"></A
+></TD
+></TR
+></TABLE
+><H1
+><A
+NAME="GTS-CRUST-AND-SKELETON"
+></A
+>Crust and skeleton</H1
+><DIV
+CLASS="REFNAMEDIV"
+><A
+NAME="AEN20437"
+></A
+><H2
+>Name</H2
+>Crust and skeleton&nbsp;--&nbsp;one-step crust and skeleton extraction from a planar Delaunay triangulation.</DIV
+><DIV
+CLASS="REFSYNOPSISDIV"
+><A
+NAME="AEN20438"
+></A
+><H2
+>Synopsis</H2
+><PRE
+CLASS="SYNOPSIS"
+>&#13;#include &lt;qegts.h&gt;
+
+
+#define     <A
+HREF="gts-crust-and-skeleton.html#GTS-QUADEDGE-CRUST:CAPS"
+>GTS_QUADEDGE_CRUST</A
+>
+#define     <A
+HREF="gts-crust-and-skeleton.html#GTS-QUADEDGE-SKELETON:CAPS"
+>GTS_QUADEDGE_SKELETON</A
+>
+enum        <A
+HREF="gts-crust-and-skeleton.html#GTSCRUSTBOUNDARYRULE"
+>GtsCrustBoundaryRule</A
+>;
+<GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>     <A
+HREF="gts-crust-and-skeleton.html#GTS-CRUST-TEST"
+>gts_crust_test</A
+>                  (<A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *q,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *r,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *p,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *s);
+<GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>     <A
+HREF="gts-crust-and-skeleton.html#GTS-CRUST-TEST-BOUNDARY"
+>gts_crust_test_boundary</A
+>         (<A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *q,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *r,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *p);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-DELAUNAY-VIOLATION"
+>gts_qemesh_delaunay_violation</A
+>   (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m);
+<GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+>gts_qemesh_crust_skeleton</A
+>       (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-crust-and-skeleton.html#GTSCRUSTBOUNDARYRULE"
+>GtsCrustBoundaryRule</A
+> boundary,
+                                             <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> *ncrust,
+                                             <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> *nskeleton,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);
+<GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-EDGES"
+>gts_qemesh_crust_edges</A
+>          (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m);
+<GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-SKELETON-SEGMENTS"
+>gts_qemesh_skeleton_segments</A
+>    (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEXCLASS"
+>GtsVertexClass</A
+> *vertex_class,
+                                             <A
+HREF="gts-segments.html#GTSSEGMENTCLASS"
+>GtsSegmentClass</A
+> *segment_class);
+<GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    <A
+HREF="gts-crust-and-skeleton.html#GTS-SURFACE-CRUST-SKELETON"
+>gts_surface_crust_skeleton</A
+>      (<A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             <A
+HREF="gts-crust-and-skeleton.html#GTSCRUSTBOUNDARYRULE"
+>GtsCrustBoundaryRule</A
+> boundary,
+                                             <GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+> **crust,
+                                             <GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+> **skeleton,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+></DIV
+><DIV
+CLASS="REFSECT1"
+><A
+NAME="AEN20439"
+></A
+><H2
+>Description</H2
+><P
+>An implementation of C. Gold and J. Snoeyink, "A One-Step Crust and Skeleton Extraction Algorithm", Algorithmica 30:144-163, 2001, on top of the quad-edge mesh. The input is a planar Delaunay triangulation of sample points, such as one built with <A
+HREF="gts-delaunay-and-constrained-delaunay-triangulations.html#GTS-DELAUNAY-ADD-VERTEX"
+><CODE
+CLASS="FUNCTION"
+>gts_delaunay_add_vertex()</CODE
+></A
+>; the z coordinate is ignored. Every Delaunay edge is assigned either to the crust, if it joins neighbouring samples of a boundary curve, or to the skeleton, if its dual Voronoi edge is part of the approximate medial axis.</P
+><P
+>The crust of Amenta, Bern and Eppstein needs a second triangulation of the samples together with the Voronoi vertices. Gold and Snoeyink observed that a local test on the first triangulation is enough: a Delaunay edge (q,r) whose adjacent triangles have the circumcentres a and b (the endpoints of its dual Voronoi edge) is a crust edge if and only if some circle through q and r contains neither a nor b. With (p,q,r) and (r,q,s) the two triangles on (q,r) and v the vector r-q rotated by 90 degrees clockwise, this reads (s-q).(s-r) (p-q).(p-r) &gt;= -((s-r).v) ((p-q).v), a polynomial of degree 4 in the coordinates. <A
+HREF="gts-crust-and-skeleton.html#GTS-CRUST-TEST"
+><CODE
+CLASS="FUNCTION"
+>gts_crust_test()</CODE
+></A
+> evaluates it with exact arithmetic (a floating-point filter, then Shewchuk-style expansions when the filter cannot decide), so cocircular samples such as lattices are classified consistently. Points exactly on the threshold are crust, as in the paper.</P
+><P
+><A
+HREF="gts-crust-and-skeleton.html#GTS-SURFACE-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_surface_crust_skeleton()</CODE
+></A
+> is the simplest interface: a <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+> in, the crust edges of the surface and new skeleton segments out. On a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>, <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+> sets <TT
+CLASS="LITERAL"
+>GTS_QUADEDGE_CRUST</TT
+> or <TT
+CLASS="LITERAL"
+>GTS_QUADEDGE_SKELETON</TT
+> on every quad-edge, as in the paper; <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-EDGES"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_edges()</CODE
+></A
+> and <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-SKELETON-SEGMENTS"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_skeleton_segments()</CODE
+></A
+> extract the results. Input that is not a Delaunay triangulation is refused, because the test is meaningless for it (<A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-DELAUNAY-VIOLATION"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_delaunay_violation()</CODE
+></A
+>).</P
+><P
+>Where this goes beyond the paper: edges with a triangle on one side only are classified according to a <A
+HREF="gts-crust-and-skeleton.html#GTSCRUSTBOUNDARYRULE"
+><SPAN
+CLASS="TYPE"
+>GtsCrustBoundaryRule</SPAN
+></A
+>; the dual of a non-crust boundary edge is an unbounded Voronoi ray, which is counted in the number of skeleton edges but not returned as a segment; and the classification flags describe the mesh as it was when classified, they are not maintained by topology changes. Like the other predicates of GTS, the exact arithmetic assumes IEEE double arithmetic without overflow or underflow: it multiplies up to four coordinate differences, so the non-zero differences between samples should lie between about 1e-60 and 1e60 in magnitude.</P
+><PRE
+CLASS="PROGRAMLISTING"
+>GSList * crust, * skeleton;
+gchar * err = NULL;
+
+if (!gts_surface_crust_skeleton (surface, GTS_CRUST_BOUNDARY_TEST,
+                                 &amp;crust, &amp;skeleton, &amp;err))
+  g_warning ("%s", err);
+/* crust: the GtsEdge of the surface that are crust edges;
+   skeleton: new GtsSegment between triangle circumcentres */
+g_slist_foreach (skeleton, (GFunc) gts_object_destroy, NULL);
+g_slist_free (skeleton);
+g_slist_free (crust);</PRE
+></DIV
+><DIV
+CLASS="REFSECT1"
+><A
+NAME="AEN20440"
+></A
+><H2
+>Details</H2
+><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20441"
+></A
+><H3
+><A
+NAME="GTS-QUADEDGE-CRUST:CAPS"
+></A
+>GTS_QUADEDGE_CRUST</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>#define GTS_QUADEDGE_CRUST       (1 &lt;&lt; 0)</PRE
+><P
+>Flag of <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+>-&gt;flags set by <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+>: the edge belongs to the crust. The classification flags are clear until the mesh has been classified and are not maintained by topology changes: classify again after modifying the mesh.</P
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20442"
+></A
+><H3
+><A
+NAME="GTS-QUADEDGE-SKELETON:CAPS"
+></A
+>GTS_QUADEDGE_SKELETON</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>#define GTS_QUADEDGE_SKELETON    (1 &lt;&lt; 1)</PRE
+><P
+>Flag of <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+>-&gt;flags set by <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+>: the edge belongs to the skeleton, through its dual Voronoi edge. See <TT
+CLASS="LITERAL"
+>GTS_QUADEDGE_CRUST</TT
+>.</P
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20446"
+></A
+><H3
+><A
+NAME="GTSCRUSTBOUNDARYRULE"
+></A
+>enum GtsCrustBoundaryRule</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>typedef enum {
+  GTS_CRUST_BOUNDARY_TEST = 0,
+  GTS_CRUST_BOUNDARY_CRUST,
+  GTS_CRUST_BOUNDARY_SKELETON
+} GtsCrustBoundaryRule;</PRE
+><P
+>What <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+> does with an edge that has a triangle on one side only: an edge of the convex hull of the samples, or of the border of a hole. The test of Gold and Snoeyink needs two adjacent triangles, so this case is an extension of the paper.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20443"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_CRUST_BOUNDARY_TEST</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>apply the limit of the test as the missing second Voronoi vertex goes to infinity: the edge is crust if and only if the angle opposite to it is acute (<A
+HREF="gts-crust-and-skeleton.html#GTS-CRUST-TEST-BOUNDARY"
+><CODE
+CLASS="FUNCTION"
+>gts_crust_test_boundary()</CODE
+></A
+>). This assumes that the outside of the edge is empty of samples, which is true for the convex hull; for a triangulation with other boundaries use one of the other rules.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20444"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_CRUST_BOUNDARY_CRUST</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>all such edges are crust.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20445"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_CRUST_BOUNDARY_SKELETON</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>all such edges are skeleton; their dual Voronoi edges are unbounded rays, which are counted but not represented.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20452"
+></A
+><H3
+><A
+NAME="GTS-CRUST-TEST"
+></A
+>gts_crust_test ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>     gts_crust_test                  (<A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *q,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *r,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *p,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *s);</PRE
+><P
+>The local crust test of Gold and Snoeyink for the Delaunay edge (<CODE
+CLASS="PARAMETER"
+>q</CODE
+>,<CODE
+CLASS="PARAMETER"
+>r</CODE
+>)
+whose adjacent triangles have apexes <CODE
+CLASS="PARAMETER"
+>p</CODE
+> and <CODE
+CLASS="PARAMETER"
+>s</CODE
+> (on opposite sides of the
+edge, in either order). Only the x and y coordinates are used.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20447"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>q</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-points.html#GTSPOINT"
+><SPAN
+CLASS="TYPE"
+>GtsPoint</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20448"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>r</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-points.html#GTSPOINT"
+><SPAN
+CLASS="TYPE"
+>GtsPoint</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20449"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>p</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-points.html#GTSPOINT"
+><SPAN
+CLASS="TYPE"
+>GtsPoint</SPAN
+></A
+>, apex of a triangle (p,q,r) of a Delaunay triangulation.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20450"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>s</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-points.html#GTSPOINT"
+><SPAN
+CLASS="TYPE"
+>GtsPoint</SPAN
+></A
+>, apex of the triangle on the other side of (q,r).</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20451"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a value whose sign is exact: positive or zero if (<CODE
+CLASS="PARAMETER"
+>q</CODE
+>,<CODE
+CLASS="PARAMETER"
+>r</CODE
+>) belongs
+to the crust, that is if some circle through <CODE
+CLASS="PARAMETER"
+>q</CODE
+> and <CODE
+CLASS="PARAMETER"
+>r</CODE
+> contains neither
+of the circumcentres of the two triangles; negative if it belongs to the
+skeleton. The magnitude has no meaning, and the result is only
+meaningful if the two triangles satisfy the Delaunay condition.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20457"
+></A
+><H3
+><A
+NAME="GTS-CRUST-TEST-BOUNDARY"
+></A
+>gts_crust_test_boundary ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>     gts_crust_test_boundary         (<A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *q,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *r,
+                                             <A
+HREF="gts-points.html#GTSPOINT"
+>GtsPoint</A
+> *p);</PRE
+><P
+>Test for an edge with a single adjacent triangle, the limit of
+<A
+HREF="gts-crust-and-skeleton.html#GTS-CRUST-TEST"
+><CODE
+CLASS="FUNCTION"
+>gts_crust_test()</CODE
+></A
+> when the circumcentre of the missing triangle goes to
+infinity away from the triangle. Equivalent to asking whether the
+angle at <CODE
+CLASS="PARAMETER"
+>p</CODE
+> is acute. Only x and y are used.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20453"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>q</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-points.html#GTSPOINT"
+><SPAN
+CLASS="TYPE"
+>GtsPoint</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20454"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>r</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-points.html#GTSPOINT"
+><SPAN
+CLASS="TYPE"
+>GtsPoint</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20455"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>p</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-points.html#GTSPOINT"
+><SPAN
+CLASS="TYPE"
+>GtsPoint</SPAN
+></A
+>, apex of the only triangle (p,q,r) adjacent to (q,r).</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20456"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a value of exact sign: positive if (<CODE
+CLASS="PARAMETER"
+>q</CODE
+>,<CODE
+CLASS="PARAMETER"
+>r</CODE
+>) is a crust edge,
+zero or negative otherwise (a right or obtuse angle at <CODE
+CLASS="PARAMETER"
+>p</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20460"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-DELAUNAY-VIOLATION"
+></A
+>gts_qemesh_delaunay_violation ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qemesh_delaunay_violation   (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m);</PRE
+><P
+>Checks the planar projection of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> against the Delaunay condition,
+with exact predicates: the apex of each triangle must not lie strictly
+inside the circumcircle of the triangle on the other side of an edge.
+Cocircular points are allowed. Faces that are not triangles and edges
+on the boundary are ignored.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20458"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> whose faces are triangles.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20459"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>NULL</TT
+> if <CODE
+CLASS="PARAMETER"
+>m</CODE
+> is a Delaunay triangulation, otherwise an edge
+that violates the condition (or whose triangle is flat).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20467"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-CRUST-SKELETON"
+></A
+>gts_qemesh_crust_skeleton ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    gts_qemesh_crust_skeleton       (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-crust-and-skeleton.html#GTSCRUSTBOUNDARYRULE"
+>GtsCrustBoundaryRule</A
+> boundary,
+                                             <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> *ncrust,
+                                             <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> *nskeleton,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+><P
+>The one-step algorithm of Gold and Snoeyink: assigns every quad-edge of
+<CODE
+CLASS="PARAMETER"
+>m</CODE
+> either to the crust, or to the skeleton (anti-crust), by setting
+<TT
+CLASS="LITERAL"
+>GTS_QUADEDGE_CRUST</TT
+> or <TT
+CLASS="LITERAL"
+>GTS_QUADEDGE_SKELETON</TT
+> in
+<A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+>-&gt;flags. A crust edge is a Delaunay edge; a skeleton
+edge stands for its dual Voronoi edge, between the circumcentres of the
+two triangles adjacent to it. <CODE
+CLASS="PARAMETER"
+>nskeleton</CODE
+> also counts the boundary edges
+whose dual Voronoi edge is an unbounded ray, which
+<A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-SKELETON-SEGMENTS"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_skeleton_segments()</CODE
+></A
+> cannot represent.</P
+><P
+>The test is exact (<A
+HREF="gts-crust-and-skeleton.html#GTS-CRUST-TEST"
+><CODE
+CLASS="FUNCTION"
+>gts_crust_test()</CODE
+></A
+>), so cocircular samples are
+classified consistently. The input is rejected, and the flags are left
+untouched, if a face is not a triangle, if the triangulation is not
+Delaunay (see <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-DELAUNAY-VIOLATION"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_delaunay_violation()</CODE
+></A
+>), or if an edge has no
+triangle on either side.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20461"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> whose real faces are the triangles of a planar
+Delaunay triangulation (see <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-NEW-FROM-SURFACE"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_new_from_surface()</CODE
+></A
+>).</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20462"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>boundary</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>how to classify edges that have a triangle on one side only.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20463"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>ncrust</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for the number of crust edges, or <TT
+CLASS="LITERAL"
+>NULL</TT
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20464"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>nskeleton</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for the number of skeleton edges, or <TT
+CLASS="LITERAL"
+>NULL</TT
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20465"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>error</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for an error message (to be freed with <GTKDOCLINK
+HREF="G-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_free()</CODE
+></GTKDOCLINK
+>),
+or <TT
+CLASS="LITERAL"
+>NULL</TT
+>. *<CODE
+CLASS="PARAMETER"
+>error</CODE
+> must be <TT
+CLASS="LITERAL"
+>NULL</TT
+> on entry.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20466"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>TRUE</TT
+> on success.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20470"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-CRUST-EDGES"
+></A
+>gts_qemesh_crust_edges ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     gts_qemesh_crust_edges          (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m);</PRE
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20468"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> classified with <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20469"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a new list of the <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+> of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> flagged as crust, one primal
+record per quad-edge (the other direction is <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-SYM"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_sym()</CODE
+></A
+>). Free it
+with <GTKDOCLINK
+HREF="G-SLIST-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_slist_free()</CODE
+></GTKDOCLINK
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20475"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-SKELETON-SEGMENTS"
+></A
+>gts_qemesh_skeleton_segments ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     gts_qemesh_skeleton_segments    (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEXCLASS"
+>GtsVertexClass</A
+> *vertex_class,
+                                             <A
+HREF="gts-segments.html#GTSSEGMENTCLASS"
+>GtsSegmentClass</A
+> *segment_class);</PRE
+><P
+>Builds the skeleton: for every skeleton edge with a triangle on both
+sides, a new <A
+HREF="gts-segments.html#GTSSEGMENT"
+><SPAN
+CLASS="TYPE"
+>GtsSegment</SPAN
+></A
+> joining the circumcentres of the two
+triangles, i.e. the dual Voronoi edge. Each triangle has a single new
+<A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+> (z = 0) shared by all the segments that meet there, so the
+result is a connected graph. Skeleton edges on the boundary have an
+unbounded dual and are skipped.</P
+><P
+>The segments are not part of any surface. Destroy them with
+<A
+HREF="gts-object-class.html#GTS-OBJECT-DESTROY"
+><CODE
+CLASS="FUNCTION"
+>gts_object_destroy()</CODE
+></A
+>: their vertices go with the last segment that
+uses them.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20471"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> classified with <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20472"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>vertex_class</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>class of the new vertices.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20473"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>segment_class</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>class of the new segments.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20474"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a new list of <A
+HREF="gts-segments.html#GTSSEGMENT"
+><SPAN
+CLASS="TYPE"
+>GtsSegment</SPAN
+></A
+>, to be freed with <GTKDOCLINK
+HREF="G-SLIST-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_slist_free()</CODE
+></GTKDOCLINK
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20482"
+></A
+><H3
+><A
+NAME="GTS-SURFACE-CRUST-SKELETON"
+></A
+>gts_surface_crust_skeleton ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    gts_surface_crust_skeleton      (<A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             <A
+HREF="gts-crust-and-skeleton.html#GTSCRUSTBOUNDARYRULE"
+>GtsCrustBoundaryRule</A
+> boundary,
+                                             <GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+> **crust,
+                                             <GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+> **skeleton,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+><P
+>Computes the one-step crust and skeleton of <CODE
+CLASS="PARAMETER"
+>s</CODE
+>: converts it to a
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>, classifies its edges and extracts the results. The surface
+is not modified. Applications that need the quad-edge structure itself,
+for instance to traverse the arcs of the skeleton, can call the
+functions used here directly.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20476"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>s</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+> whose planar projection is a Delaunay triangulation
+of the samples, such as those built with <A
+HREF="gts-delaunay-and-constrained-delaunay-triangulations.html#GTS-DELAUNAY-ADD-VERTEX"
+><CODE
+CLASS="FUNCTION"
+>gts_delaunay_add_vertex()</CODE
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20477"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>boundary</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>how to classify the boundary edges of <CODE
+CLASS="PARAMETER"
+>s</CODE
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20478"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>crust</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for the crust, a new list of the <A
+HREF="gts-edges.html#GTSEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsEdge</SPAN
+></A
+> of <CODE
+CLASS="PARAMETER"
+>s</CODE
+> that
+belong to the crust, or <TT
+CLASS="LITERAL"
+>NULL</TT
+>. Free it with <GTKDOCLINK
+HREF="G-SLIST-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_slist_free()</CODE
+></GTKDOCLINK
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20479"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>skeleton</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for the skeleton, a new list of <A
+HREF="gts-segments.html#GTSSEGMENT"
+><SPAN
+CLASS="TYPE"
+>GtsSegment</SPAN
+></A
+>
+(see <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-SKELETON-SEGMENTS"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_skeleton_segments()</CODE
+></A
+>), or <TT
+CLASS="LITERAL"
+>NULL</TT
+>. Destroy the segments
+with <A
+HREF="gts-object-class.html#GTS-OBJECT-DESTROY"
+><CODE
+CLASS="FUNCTION"
+>gts_object_destroy()</CODE
+></A
+> and free the list with <GTKDOCLINK
+HREF="G-SLIST-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_slist_free()</CODE
+></GTKDOCLINK
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20480"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>error</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for an error message (to be freed with <GTKDOCLINK
+HREF="G-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_free()</CODE
+></GTKDOCLINK
+>),
+or <TT
+CLASS="LITERAL"
+>NULL</TT
+>. *<CODE
+CLASS="PARAMETER"
+>error</CODE
+> must be <TT
+CLASS="LITERAL"
+>NULL</TT
+> on entry.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20481"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>TRUE</TT
+> on success, <TT
+CLASS="LITERAL"
+>FALSE</TT
+> (with <CODE
+CLASS="PARAMETER"
+>error</CODE
+> set) if <CODE
+CLASS="PARAMETER"
+>s</CODE
+> cannot be
+converted to a quad-edge mesh or is not a Delaunay triangulation.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+></DIV
+><TABLE
+CLASS="navigation"
+WIDTH="100%"
+SUMMARY="Navigation footer"
+CELLPADDING="2"
+CELLSPACING="2"
+><TR
+VALIGN="middle"
+><TD
+ALIGN="left"
+><A
+ACCESSKEY="p"
+HREF="gts-quad-edge-meshes.html"
+><B
+>&lt;&lt;&lt;&nbsp;Quad-edge meshes</B
+></A
+></TD
+><TD
+ALIGN="right"
+><A
+ACCESSKEY="n"
+HREF="gts-terrain-refinement.html"
+><B
+>Terrain refinement&nbsp;&gt;&gt;&gt;</B
+></A
+></TD
+></TR
+></TABLE
+></BODY
+></HTML
+>

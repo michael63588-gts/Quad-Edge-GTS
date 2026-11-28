@@ -1,4 +1,4 @@
-# watcom.mif -- common settings for the Open Watcom v2 (wmake) build of GTS
+# watcom.mif -- common settings for the Open Watcom v2 (wmake) build of qegts
 #
 # Included by every makefile.wat; it defines macros only, no targets.
 # Before it is included the makefile sets OW_TOP, the path from its own

@@ -1,0 +1,3105 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN""http://www.w3.org/TR/html4/loose.dtd">
+<HTML
+><HEAD
+><TITLE
+>Terrain refinement</TITLE
+><META
+NAME="GENERATOR"
+CONTENT="Modular DocBook HTML Stylesheet Version 1.79"><LINK
+REL="HOME"
+TITLE="GTS Library Reference Manual"
+HREF="book1.html"><LINK
+REL="UP"
+TITLE="Quad-edge meshes, crust and skeleton, terrain refinement"
+HREF="c20300.html"><LINK
+REL="PREVIOUS"
+TITLE="Crust and skeleton"
+HREF="gts-crust-and-skeleton.html"><STYLE
+TYPE="text/css"
+>.synopsis, .classsynopsis {
+    background: #eeeeee;
+    border: solid 1px #aaaaaa;
+    padding: 0.5em;
+}
+.programlisting {
+    background: #eeeeff;
+    border: solid 1px #aaaaff;
+    padding: 0.5em;
+}
+.variablelist {
+    padding: 4px;
+    margin-left: 3em;
+}
+.navigation {
+    background: #ffeeee;
+    border: solid 1px #ffaaaa;
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+}
+.navigation a {
+    color: #770000;
+}
+.navigation a:visited {
+    color: #550000;
+}
+.navigation .title {
+    font-size: 200%;
+}</STYLE
+></HEAD
+><BODY
+CLASS="REFENTRY"
+BGCOLOR="#FFFFFF"
+TEXT="#000000"
+LINK="#0000FF"
+VLINK="#840084"
+ALINK="#0000FF"
+><TABLE
+WIDTH="100%"
+CLASS="navigation"
+SUMMARY="Navigation header"
+CELLPADDING="2"
+CELLSPACING="2"
+><TR
+VALIGN="middle"
+><TD
+><A
+ACCESSKEY="p"
+HREF="gts-crust-and-skeleton.html"
+><IMG
+SRC="left.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Prev"></A
+></TD
+><TD
+><A
+ACCESSKEY="u"
+HREF="c20300.html"
+><IMG
+SRC="up.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Up"></A
+></TD
+><TD
+><A
+ACCESSKEY="h"
+HREF="book1.html"
+><IMG
+SRC="home.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Home"></A
+></TD
+><TH
+WIDTH="100%"
+align="center"
+>GTS Library Reference Manual</TH
+></TR
+></TABLE
+><H1
+><A
+NAME="GTS-TERRAIN-REFINEMENT"
+></A
+>Terrain refinement</H1
+><DIV
+CLASS="REFNAMEDIV"
+><A
+NAME="AEN20483"
+></A
+><H2
+>Name</H2
+>Terrain refinement&nbsp;--&nbsp;refining a terrain model built from contour lines with the skeleton.</DIV
+><DIV
+CLASS="REFSYNOPSISDIV"
+><A
+NAME="AEN20484"
+></A
+><H2
+>Synopsis</H2
+><PRE
+CLASS="SYNOPSIS"
+>&#13;#include &lt;qegts.h&gt;
+
+
+enum        <A
+HREF="gts-terrain-refinement.html#GTSTERRAINZKIND"
+>GtsTerrainZKind</A
+>;
+enum        <A
+HREF="gts-terrain-refinement.html#GTSTERRAINFEATURE"
+>GtsTerrainFeature</A
+>;
+struct      <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+>GtsTerrainParams</A
+>;
+#define     <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SVO-RESIDUAL:CAPS"
+>GTS_TERRAIN_SVO_RESIDUAL</A
+>        (d)
+struct      <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPOINT"
+>GtsTerrainPoint</A
+>;
+struct      <A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+>;
+struct      <A
+HREF="gts-terrain-refinement.html#GTSTERRAINREPORT"
+>GtsTerrainReport</A
+>;
+struct      <A
+HREF="gts-terrain-refinement.html#GTSTERRAINSLOPE"
+>GtsTerrainSlope</A
+>;
+<GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-PARAMS-INIT"
+>gts_terrain_params_init</A
+>         (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+>GtsTerrainParams</A
+> *params);
+<GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-FACE-IS-FLAT"
+>gts_terrain_face_is_flat</A
+>        (<A
+HREF="gts-faces.html#GTSFACE"
+>GtsFace</A
+> *f,
+                                             <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> tolerance);
+<GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-FLAT-FACES"
+>gts_terrain_flat_faces</A
+>          (<A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> tolerance);
+<A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+>* <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-NEW"
+>gts_terrain_skeleton_new</A
+> (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                              const <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+>GtsTerrainParams</A
+> *params,
+                                              <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);
+<GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-DESTROY"
+>gts_terrain_skeleton_destroy</A
+>    (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+> *sk);
+<A
+HREF="gts-terrain-refinement.html#GTSTERRAINPOINT"
+>GtsTerrainPoint</A
+>* <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-POINT"
+>gts_terrain_skeleton_point</A
+> (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+> *sk,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+> *f);
+<GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-VERTICES"
+>gts_terrain_skeleton_vertices</A
+>   (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+> *sk,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEXCLASS"
+>GtsVertexClass</A
+> *vertex_class);
+<GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-SLOPES"
+>gts_terrain_skeleton_slopes</A
+>     (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+> *sk);
+<GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-ENRICH-SURFACE"
+>gts_terrain_enrich_surface</A
+>      (<A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             const <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+>GtsTerrainParams</A
+> *params,
+                                             <A
+HREF="gts-terrain-refinement.html#GTSTERRAINREPORT"
+>GtsTerrainReport</A
+> *report,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+></DIV
+><DIV
+CLASS="REFSECT1"
+><A
+NAME="AEN20485"
+></A
+><H2
+>Description</H2
+><P
+>A terrain model made by triangulating the points of contour lines has flat triangles, whose three vertices lie on the same contour. They carry no slope information and occur at peaks, pits, ridges and valleys. The remedy of D. Thibault and C. Gold ("Terrain Reconstruction from Contours by Skeleton Construction", GeoInformatica 4(4):349-373, 2000) is to insert the vertices of the skeleton, the circumcentres of the triangles, into the triangulation with an estimated elevation. <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-ENRICH-SURFACE"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_enrich_surface()</CODE
+></A
+> does it in one call; <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-NEW"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_skeleton_new()</CODE
+></A
+>, <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-VERTICES"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_skeleton_vertices()</CODE
+></A
+> and <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-SLOPES"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_skeleton_slopes()</CODE
+></A
+> give access to each step.</P
+><P
+>The elevation of the circumcentre of a triangle (all circles are circumcircles of Delaunay triangles) is estimated as follows (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINZKIND"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainZKind</SPAN
+></A
+>):</P
+><P
+></P
+><UL
+><LI
+><P
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_MIDPOINT</TT
+>: the three vertices are at different elevations. The circle touches two contours, its centre is on the skeleton between them and the elevation is halfway between them.</P
+></LI
+><LI
+><P
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_BRANCH</TT
+>: a flat triangle at elevation z_c on a branch of the skeleton that joins the main skeleton. With a circle of radius R_r at the junction, where the elevation is z_r, a circle of radius R_i on the branch has the elevation z_i = z_c + (R_i / R_r) (z_r - z_c): z_c at the head of the branch and halfway between the two contours at the junction.</P
+></LI
+><LI
+><P
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_SUMMIT</TT
+>: flat triangles with no path to the main skeleton lie inside a closed contour, a peak or a pit. Across each crust edge of that contour is a Voronoi vertex with a known elevation z_g and radius R_g; assuming a constant slope, the elevation inside is z_c - (z_g - z_c) R_i / R_g. The paper uses one such reference and notes that the result is insensitive to the choice; this implementation averages the slopes of all of them.</P
+></LI
+></UL
+><P
+>Flat triangles are labelled <TT
+CLASS="LITERAL"
+>GTS_TERRAIN_RIDGE</TT
+>, <TT
+CLASS="LITERAL"
+>GTS_TERRAIN_VALLEY</TT
+>, <TT
+CLASS="LITERAL"
+>GTS_TERRAIN_PEAK</TT
+> or <TT
+CLASS="LITERAL"
+>GTS_TERRAIN_PIT</TT
+> from the sign of the estimate relative to their contour (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINFEATURE"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainFeature</SPAN
+></A
+>).</P
+><P
+>The estimates assume a constant slope, as the paper does. That is exact for a cone but overshoots rounded summits, so two safeguards, not in the paper, are on by default (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainParams</SPAN
+></A
+>): estimates on branches are kept between their contour and the contour on the far side of the junction, and estimates at summits saturate smoothly at one contour interval above or below their contour. A summit within one interval of its highest contour is what a complete contour map implies; switch clamp_summit off if contour levels are missing. Circumcentres that coincide, as cocircular samples produce, are merged before insertion, since they would otherwise create slivers.</P
+><P
+>The boundary residual of K. Matuk, C. Gold and Z. Li ("Skeleton Based Contour Line Generalization", 2006) is the length of boundary between the two endpoints of a Delaunay edge, assigned to its dual Voronoi edge. Skeleton branches with a small residual are insignificant at the scale of interest; min_residual, with <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SVO-RESIDUAL:CAPS"
+><CODE
+CLASS="FUNCTION"
+>GTS_TERRAIN_SVO_RESIDUAL()</CODE
+></A
+>, ignores them. For closed curves the residual is taken along the shorter arc. The generalization algorithms of that paper are not implemented.</P
+><P
+>The input is a planar Delaunay triangulation of the contour points, with the elevation as z coordinate, positively oriented and with a convex boundary, as <A
+HREF="gts-delaunay-and-constrained-delaunay-triangulations.html#GTS-DELAUNAY-ADD-VERTEX"
+><CODE
+CLASS="FUNCTION"
+>gts_delaunay_add_vertex()</CODE
+></A
+> requires. The contours must be sampled densely enough for the crust to be extracted (see <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+>); the crust edges, the contour segments, then remain edges of the refined triangulation. Other input is refused with a message.</P
+><PRE
+CLASS="PROGRAMLISTING"
+>GtsTerrainReport report;
+gchar * err = NULL;
+
+/* surface: Delaunay triangulation (counter-clockwise) of the contour
+   points, z = elevation. It is refined in place. */
+if (!gts_terrain_enrich_surface (surface, NULL, &amp;report, &amp;err))
+  g_warning ("%s", err);
+printf ("%u flat triangles of the data, %u left\n",
+        report.nflat_before, report.nflat_data_after);</PRE
+></DIV
+><DIV
+CLASS="REFSECT1"
+><A
+NAME="AEN20486"
+></A
+><H2
+>Details</H2
+><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20491"
+></A
+><H3
+><A
+NAME="GTSTERRAINZKIND"
+></A
+>enum GtsTerrainZKind</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>typedef enum {
+  GTS_TERRAIN_Z_UNKNOWN = 0,
+  GTS_TERRAIN_Z_MIDPOINT,
+  GTS_TERRAIN_Z_BRANCH,
+  GTS_TERRAIN_Z_SUMMIT
+} GtsTerrainZKind;</PRE
+><P
+>How the elevation of a skeleton point (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINPOINT"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainPoint</SPAN
+></A
+>) was obtained.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20487"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_UNKNOWN</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>no estimate was possible.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20488"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_MIDPOINT</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the vertices of the triangle are at different elevations: the point is on an intermediate contour, halfway between the lowest and the highest vertex.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20489"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_BRANCH</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a flat triangle on a branch of the skeleton that joins the main skeleton: the elevation is proportional to the radius of the circle, from the circle at the junction.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20490"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_SUMMIT</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a flat triangle inside a closed contour (a peak or a pit): the elevation is proportional to the radius, with the slope taken from the Voronoi vertices across the contour.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20497"
+></A
+><H3
+><A
+NAME="GTSTERRAINFEATURE"
+></A
+>enum GtsTerrainFeature</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>typedef enum {
+  GTS_TERRAIN_FEATURE_NONE = 0,
+  GTS_TERRAIN_RIDGE,
+  GTS_TERRAIN_VALLEY,
+  GTS_TERRAIN_PEAK,
+  GTS_TERRAIN_PIT
+} GtsTerrainFeature;</PRE
+><P
+>What a flat triangle stands for, from the sign of the estimated elevation relative to its contour.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20492"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_FEATURE_NONE</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>not a flat triangle, or no estimate.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20493"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_RIDGE</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a branch above its contour.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20494"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_VALLEY</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a branch below its contour.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20495"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_PEAK</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a closed contour, with the summit above it.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20496"><SPAN
+STYLE="white-space: nowrap"
+><TT
+CLASS="LITERAL"
+>GTS_TERRAIN_PIT</TT
+></SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a closed contour, with the bottom below it.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20505"
+></A
+><H3
+><A
+NAME="GTSTERRAINPARAMS"
+></A
+>struct GtsTerrainParams</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>struct GtsTerrainParams {
+  <A
+HREF="gts-crust-and-skeleton.html#GTSCRUSTBOUNDARYRULE"
+>GtsCrustBoundaryRule</A
+> boundary;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> flat_tolerance;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> min_residual;
+  <GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+> clamp;
+  <GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+> clamp_summit;
+  <GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+> flat_only;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> merge_tolerance;
+};</PRE
+><P
+>Parameters of the terrain refinement. Fill it with <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-PARAMS-INIT"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_params_init()</CODE
+></A
+> before changing individual fields.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20498"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-crust-and-skeleton.html#GTSCRUSTBOUNDARYRULE"
+>GtsCrustBoundaryRule</A
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>boundary</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>how to classify edges with a triangle on one side only (see <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+>); default <TT
+CLASS="LITERAL"
+>GTS_CRUST_BOUNDARY_TEST</TT
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20499"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>flat_tolerance</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a triangle is flat if the elevations of its vertices differ by at most this; default 1e-9.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20500"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>min_residual</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>skeleton points whose boundary residual is at most this are ignored; default 0, which keeps them all. For a smallest visible object of diameter d, use <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SVO-RESIDUAL:CAPS"
+><CODE
+CLASS="FUNCTION"
+>GTS_TERRAIN_SVO_RESIDUAL()</CODE
+></A
+> (d).</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20501"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>clamp</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>keep the estimates on branches between their contour and the contour on the other side of the junction, which the data give; default <TT
+CLASS="LITERAL"
+>TRUE</TT
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20502"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>clamp_summit</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>keep the estimates at peaks and pits within one contour interval of their contour: offsets are kept up to half an interval, then saturate smoothly; default <TT
+CLASS="LITERAL"
+>TRUE</TT
+>. This is not in the paper but follows from what a contour map is: a summit more than one interval above the highest contour would have a contour of its own. Turn it off if contour levels are missing, so that a summit or pit may be deeper than an interval.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20503"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>flat_only</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>only return the points of flat triangles; default <TT
+CLASS="LITERAL"
+>FALSE</TT
+> (every skeleton point).</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20504"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>merge_tolerance</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>skeleton points closer than this times the extent of the data are one point and get the mean of their elevations (the circumcentres of triangles sharing a circumcircle differ only by rounding); default 1e-9, 0 disables merging.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20507"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-SVO-RESIDUAL:CAPS"
+></A
+>GTS_TERRAIN_SVO_RESIDUAL()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>#define GTS_TERRAIN_SVO_RESIDUAL(d) ((d) * G_PI / 2.)</PRE
+><P
+>The boundary residual below which a feature is insignificant for a smallest visible object of diameter <CODE
+CLASS="PARAMETER"
+>d</CODE
+>, after equation (2) of Matuk, Gold and Li: half the circumference of the circle of diameter <CODE
+CLASS="PARAMETER"
+>d</CODE
+>. Use it as <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainParams</SPAN
+></A
+>.min_residual.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20506"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>d</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the diameter of the smallest visible object, in the units of x and y.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20518"
+></A
+><H3
+><A
+NAME="GTSTERRAINPOINT"
+></A
+>struct GtsTerrainPoint</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>struct GtsTerrainPoint {
+  <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+> *face;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> x, y, z;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> radius;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> contour_z;
+  <GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+> flat;
+  <A
+HREF="gts-terrain-refinement.html#GTSTERRAINZKIND"
+>GtsTerrainZKind</A
+> kind;
+  <A
+HREF="gts-terrain-refinement.html#GTSTERRAINFEATURE"
+>GtsTerrainFeature</A
+> feature;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> slope;
+  <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPOINT"
+>GtsTerrainPoint</A
+> *reference;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> residual;
+};</PRE
+><P
+>The circumcentre of one triangle, a vertex of the skeleton, with its estimated elevation.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20508"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>face</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the triangle.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20509"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>x, y, z</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the circumcentre; z is the estimated elevation.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20510"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>radius</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the circumradius: the distance to the contours.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20511"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>contour_z</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the mean elevation of the three vertices, which is the elevation of the contour if the face is flat.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20512"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>flat</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>whether the triangle is flat.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20513"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-terrain-refinement.html#GTSTERRAINZKIND"
+>GtsTerrainZKind</A
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>kind</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>how <CODE
+CLASS="PARAMETER"
+>z</CODE
+> was obtained.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20514"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-terrain-refinement.html#GTSTERRAINFEATURE"
+>GtsTerrainFeature</A
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>feature</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>what a flat triangle stands for.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20515"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>slope</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>(z - contour_z) / radius, for <TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_BRANCH</TT
+> and <TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_SUMMIT</TT
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20516"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-terrain-refinement.html#GTSTERRAINPOINT"
+>GtsTerrainPoint</A
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>reference</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>for <TT
+CLASS="LITERAL"
+>GTS_TERRAIN_Z_BRANCH</TT
+>, the point at the junction with the main skeleton that was used.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20517"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>residual</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the largest boundary residual of the skeleton edges at this point; <TT
+CLASS="LITERAL"
+>G_MAXDOUBLE</TT
+> if one of them joins two different curves.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20525"
+></A
+><H3
+><A
+NAME="GTSTERRAINSKELETON"
+></A
+>struct GtsTerrainSkeleton</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>struct GtsTerrainSkeleton {
+  <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *mesh;
+  <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+>GtsTerrainParams</A
+> params;
+  <GTKDOCLINK
+HREF="GPTRARRAY"
+>GPtrArray</GTKDOCLINK
+> *points;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nflat, nmidpoint, nbranch, nsummit, nunknown;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nridge, nvalley, npeak, npit;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> extent;
+};</PRE
+><P
+>The skeleton of a terrain model, with an elevation estimate for each of its points. Build it with <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-NEW"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_skeleton_new()</CODE
+></A
+>.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20519"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>mesh</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the mesh, classified with <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20520"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+>GtsTerrainParams</A
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>params</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the parameters used.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20521"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GPTRARRAY"
+>GPtrArray</GTKDOCLINK
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>points</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPOINT"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainPoint</SPAN
+></A
+> of each face, indexed by <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>-&gt;index; <TT
+CLASS="LITERAL"
+>NULL</TT
+> for hole faces. See <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-POINT"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_skeleton_point()</CODE
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20522"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nflat, nmidpoint, nbranch, nsummit, nunknown</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the number of flat triangles, and of points of each <A
+HREF="gts-terrain-refinement.html#GTSTERRAINZKIND"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainZKind</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20523"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nridge, nvalley, npeak, npit</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the number of flat triangles of each <A
+HREF="gts-terrain-refinement.html#GTSTERRAINFEATURE"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainFeature</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20524"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>extent</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the diagonal of the bounding box of the vertices.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20537"
+></A
+><H3
+><A
+NAME="GTSTERRAINREPORT"
+></A
+>struct GtsTerrainReport</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>struct GtsTerrainReport {
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nfaces;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nflat_before;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nflat_after;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nflat_data_after;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nmidpoint, nbranch, nsummit, nunknown;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nridge, nvalley, npeak, npit;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> npruned;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nmerged;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> ninserted;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> noutside;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> nduplicate;
+};</PRE
+><P
+>Statistics of <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-ENRICH-SURFACE"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_enrich_surface()</CODE
+></A
+>.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20526"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nfaces</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>triangles before enrichment.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20527"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nflat_before</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>flat triangles before.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20528"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nflat_after</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>flat triangles after.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20529"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nflat_data_after</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>of those, the ones with only original vertices: the flat triangles of the contour data that enrichment could not break up. The others lie along an intermediate elevation.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20530"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nmidpoint, nbranch, nsummit, nunknown</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>points of each <A
+HREF="gts-terrain-refinement.html#GTSTERRAINZKIND"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainZKind</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20531"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nridge, nvalley, npeak, npit</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>flat triangles of each <A
+HREF="gts-terrain-refinement.html#GTSTERRAINFEATURE"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainFeature</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20532"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>npruned</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>points dropped by min_residual or flat_only.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20533"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nmerged</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>points merged into another one.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20534"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>ninserted</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>vertices added to the triangulation.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20535"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>noutside</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>points not inserted because they are outside the triangulation.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20536"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>nduplicate</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>points not inserted because an existing vertex has the same x and y.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20541"
+></A
+><H3
+><A
+NAME="GTSTERRAINSLOPE"
+></A
+>struct GtsTerrainSlope</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>struct GtsTerrainSlope {
+  <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *edge;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> slope;
+  <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> dx, dy;
+};</PRE
+><P
+>The slope of the terrain at a contour segment (a crust edge). The line of steepest descent is perpendicular to the segment. See <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-SKELETON-SLOPES"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_skeleton_slopes()</CODE
+></A
+>.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20538"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>edge</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the crust edge.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20539"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>slope</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the change of elevation per unit of horizontal distance.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20540"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>dx, dy</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a unit vector perpendicular to the segment, pointing downhill.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20543"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-PARAMS-INIT"
+></A
+>gts_terrain_params_init ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        gts_terrain_params_init         (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+>GtsTerrainParams</A
+> *params);</PRE
+><P
+>Fills <CODE
+CLASS="PARAMETER"
+>params</CODE
+> with the defaults: boundary edges classified by
+<TT
+CLASS="LITERAL"
+>GTS_CRUST_BOUNDARY_TEST</TT
+>, flat tolerance 1e-9, no residual threshold,
+clamping of branches and summits on, all skeleton points returned, merge
+tolerance 1e-9.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20542"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>params</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainParams</SPAN
+></A
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20547"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-FACE-IS-FLAT"
+></A
+>gts_terrain_face_is_flat ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    gts_terrain_face_is_flat        (<A
+HREF="gts-faces.html#GTSFACE"
+>GtsFace</A
+> *f,
+                                             <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> tolerance);</PRE
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20544"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>f</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-faces.html#GTSFACE"
+><SPAN
+CLASS="TYPE"
+>GtsFace</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20545"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>tolerance</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>largest elevation difference accepted.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20546"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>TRUE</TT
+> if the three vertices of <CODE
+CLASS="PARAMETER"
+>f</CODE
+> have the same elevation
+(z coordinate), up to <CODE
+CLASS="PARAMETER"
+>tolerance</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20551"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-FLAT-FACES"
+></A
+>gts_terrain_flat_faces ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     gts_terrain_flat_faces          (<A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             <GTKDOCLINK
+HREF="GDOUBLE"
+>gdouble</GTKDOCLINK
+> tolerance);</PRE
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20548"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>s</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20549"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>tolerance</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>see <A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-FACE-IS-FLAT"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_face_is_flat()</CODE
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20550"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a new list of the flat faces of <CODE
+CLASS="PARAMETER"
+>s</CODE
+>, to be freed with
+<GTKDOCLINK
+HREF="G-SLIST-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_slist_free()</CODE
+></GTKDOCLINK
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20556"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-SKELETON-NEW"
+></A
+>gts_terrain_skeleton_new ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+>* gts_terrain_skeleton_new (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                              const <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+>GtsTerrainParams</A
+> *params,
+                                              <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+><P
+>Classifies the edges of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> as crust or skeleton (see
+<A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+>, which sets the flags of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> and whose
+conditions on the input apply), then computes for every triangle the
+circumcentre and an estimate of its elevation, as described above, and the boundary residual of the skeleton edges around it.</P
+><P
+>The result refers to <CODE
+CLASS="PARAMETER"
+>m</CODE
+>, which must not change while it is used.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20552"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> built from a planar Delaunay triangulation of contour
+points, whose <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+> have the elevation as z coordinate.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20553"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>params</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>parameters, or <TT
+CLASS="LITERAL"
+>NULL</TT
+> for the defaults.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20554"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>error</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for an error message (to be freed with <GTKDOCLINK
+HREF="G-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_free()</CODE
+></GTKDOCLINK
+>),
+or <TT
+CLASS="LITERAL"
+>NULL</TT
+>. *<CODE
+CLASS="PARAMETER"
+>error</CODE
+> must be <TT
+CLASS="LITERAL"
+>NULL</TT
+> on entry.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20555"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a new <A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainSkeleton</SPAN
+></A
+>, or <TT
+CLASS="LITERAL"
+>NULL</TT
+> with <CODE
+CLASS="PARAMETER"
+>error</CODE
+> set.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20558"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-SKELETON-DESTROY"
+></A
+>gts_terrain_skeleton_destroy ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        gts_terrain_skeleton_destroy    (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+> *sk);</PRE
+><P
+>Frees <CODE
+CLASS="PARAMETER"
+>sk</CODE
+>. The mesh it was built from is not touched.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20557"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>sk</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainSkeleton</SPAN
+></A
+> or <TT
+CLASS="LITERAL"
+>NULL</TT
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20562"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-SKELETON-POINT"
+></A
+>gts_terrain_skeleton_point ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-terrain-refinement.html#GTSTERRAINPOINT"
+>GtsTerrainPoint</A
+>* gts_terrain_skeleton_point (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+> *sk,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+> *f);</PRE
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20559"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>sk</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainSkeleton</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20560"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>f</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+> of the mesh of <CODE
+CLASS="PARAMETER"
+>sk</CODE
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20561"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the circumcentre of <CODE
+CLASS="PARAMETER"
+>f</CODE
+> with its elevation estimate, or <TT
+CLASS="LITERAL"
+>NULL</TT
+>
+if <CODE
+CLASS="PARAMETER"
+>f</CODE
+> is a hole.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20566"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-SKELETON-VERTICES"
+></A
+>gts_terrain_skeleton_vertices ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     gts_terrain_skeleton_vertices   (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+> *sk,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEXCLASS"
+>GtsVertexClass</A
+> *vertex_class);</PRE
+><P
+>Creates a <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+>, at the circumcentre with the estimated elevation
+as z, for each skeleton point that has an estimate and is not excluded
+by the parameters of <CODE
+CLASS="PARAMETER"
+>sk</CODE
+> (min_residual, flat_only). Points that coincide
+within the merge tolerance become one vertex with the mean elevation: the
+circumcentres of triangles that share a circumcircle (cocircular samples,
+which a summit contour or a lattice produces) differ only by rounding,
+and inserting each of them would create slivers. The vertices are not part
+of any surface; insert them with <A
+HREF="gts-delaunay-and-constrained-delaunay-triangulations.html#GTS-DELAUNAY-ADD-VERTEX"
+><CODE
+CLASS="FUNCTION"
+>gts_delaunay_add_vertex()</CODE
+></A
+>, which also
+discards those outside the triangulation, or use
+<A
+HREF="gts-terrain-refinement.html#GTS-TERRAIN-ENRICH-SURFACE"
+><CODE
+CLASS="FUNCTION"
+>gts_terrain_enrich_surface()</CODE
+></A
+>.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20563"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>sk</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainSkeleton</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20564"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>vertex_class</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>class of the new vertices.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20565"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a new list of <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+>, to be freed with <GTKDOCLINK
+HREF="G-SLIST-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_slist_free()</CODE
+></GTKDOCLINK
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20569"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-SKELETON-SLOPES"
+></A
+>gts_terrain_skeleton_slopes ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GSLIST"
+>GSList</GTKDOCLINK
+>*     gts_terrain_skeleton_slopes     (<A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+>GtsTerrainSkeleton</A
+> *sk);</PRE
+><P
+>Estimates the slope of the terrain at each contour segment (crust
+edge). The line of steepest descent is perpendicular to the segment;
+along it the elevation changes by |z - z_c| over the distance R to
+the circumcentre of an adjacent triangle (R is its circumradius, z its
+estimated elevation and z_c that of the contour). With estimates on
+both sides the two slopes are averaged. Edges with no estimate on
+either side are skipped.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20567"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>sk</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-terrain-refinement.html#GTSTERRAINSKELETON"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainSkeleton</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20568"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a new list of <A
+HREF="gts-terrain-refinement.html#GTSTERRAINSLOPE"
+><SPAN
+CLASS="TYPE"
+>GtsTerrainSlope</SPAN
+></A
+>; free the elements with
+<GTKDOCLINK
+HREF="G-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_free()</CODE
+></GTKDOCLINK
+> and the list with <GTKDOCLINK
+HREF="G-SLIST-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_slist_free()</CODE
+></GTKDOCLINK
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20575"
+></A
+><H3
+><A
+NAME="GTS-TERRAIN-ENRICH-SURFACE"
+></A
+>gts_terrain_enrich_surface ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    gts_terrain_enrich_surface      (<A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             const <A
+HREF="gts-terrain-refinement.html#GTSTERRAINPARAMS"
+>GtsTerrainParams</A
+> *params,
+                                             <A
+HREF="gts-terrain-refinement.html#GTSTERRAINREPORT"
+>GtsTerrainReport</A
+> *report,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+><P
+>Refines the terrain model <CODE
+CLASS="PARAMETER"
+>s</CODE
+> in place: builds its crust and skeleton,
+estimates an elevation at every skeleton point (see the description above) and inserts the points into the Delaunay triangulation. The
+crust edges, the contour segments, remain edges of the triangulation
+when the contours are sampled densely enough for the crust to be
+extracted. Flat triangles, which cannot represent a slope, are broken
+up wherever their circumcentre could be given an elevation.</P
+><P
+>Skeleton points outside the triangulation are not inserted, as with
+<A
+HREF="gts-delaunay-and-constrained-delaunay-triangulations.html#GTS-DELAUNAY-ADD-VERTEX"
+><CODE
+CLASS="FUNCTION"
+>gts_delaunay_add_vertex()</CODE
+></A
+>; the same goes for points with the same x and
+y as an existing vertex. <CODE
+CLASS="PARAMETER"
+>report</CODE
+> counts both.</P
+><P
+>The faces of <CODE
+CLASS="PARAMETER"
+>s</CODE
+> are replaced by the insertion: <A
+HREF="gts-faces.html#GTSFACE"
+><SPAN
+CLASS="TYPE"
+>GtsFace</SPAN
+></A
+> pointers
+obtained before the call must not be used afterwards, and <CODE
+CLASS="PARAMETER"
+>s</CODE
+> must not
+be shared with a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> built earlier.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20570"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>s</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+>: a planar Delaunay triangulation of contour points
+whose z coordinate is the elevation, with positive (counter-clockwise)
+orientation, such as one built with <A
+HREF="gts-delaunay-and-constrained-delaunay-triangulations.html#GTS-DELAUNAY-ADD-VERTEX"
+><CODE
+CLASS="FUNCTION"
+>gts_delaunay_add_vertex()</CODE
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20571"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>params</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>parameters, or <TT
+CLASS="LITERAL"
+>NULL</TT
+> for the defaults.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20572"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>report</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for statistics, or <TT
+CLASS="LITERAL"
+>NULL</TT
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20573"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>error</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for an error message (to be freed with <GTKDOCLINK
+HREF="G-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_free()</CODE
+></GTKDOCLINK
+>),
+or <TT
+CLASS="LITERAL"
+>NULL</TT
+>. *<CODE
+CLASS="PARAMETER"
+>error</CODE
+> must be <TT
+CLASS="LITERAL"
+>NULL</TT
+> on entry.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20574"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>TRUE</TT
+> on success; <TT
+CLASS="LITERAL"
+>FALSE</TT
+>, with <CODE
+CLASS="PARAMETER"
+>s</CODE
+> unchanged and <CODE
+CLASS="PARAMETER"
+>error</CODE
+> set,
+if <CODE
+CLASS="PARAMETER"
+>s</CODE
+> cannot be converted to a quad-edge mesh, is not a Delaunay
+triangulation, or does not have the orientation required by
+<A
+HREF="gts-delaunay-and-constrained-delaunay-triangulations.html#GTS-DELAUNAY-ADD-VERTEX"
+><CODE
+CLASS="FUNCTION"
+>gts_delaunay_add_vertex()</CODE
+></A
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+></DIV
+><TABLE
+CLASS="navigation"
+WIDTH="100%"
+SUMMARY="Navigation footer"
+CELLPADDING="2"
+CELLSPACING="2"
+><TR
+VALIGN="middle"
+><TD
+ALIGN="left"
+><A
+ACCESSKEY="p"
+HREF="gts-crust-and-skeleton.html"
+><B
+>&lt;&lt;&lt;&nbsp;Crust and skeleton</B
+></A
+></TD
+><TD
+ALIGN="right"
+></TD
+></TR
+></TABLE
+></BODY
+></HTML
+>

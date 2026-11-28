@@ -35,4 +35,6 @@ noinst_PROGRAMS = \
 	sphere \
 	stripe \
 	optimize \
-	merge
+	merge \
+	contours \
+	terrainrefine

@@ -1,0 +1,5075 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN""http://www.w3.org/TR/html4/loose.dtd">
+<HTML
+><HEAD
+><TITLE
+>Quad-edge meshes</TITLE
+><META
+NAME="GENERATOR"
+CONTENT="Modular DocBook HTML Stylesheet Version 1.79"><LINK
+REL="HOME"
+TITLE="GTS Library Reference Manual"
+HREF="book1.html"><LINK
+REL="UP"
+TITLE="Quad-edge meshes, crust and skeleton, terrain refinement"
+HREF="c20300.html"><LINK
+REL="PREVIOUS"
+TITLE="Quad-edge meshes, crust and skeleton, terrain refinement"
+HREF="c20300.html"><LINK
+REL="NEXT"
+TITLE="Crust and skeleton"
+HREF="gts-crust-and-skeleton.html"><STYLE
+TYPE="text/css"
+>.synopsis, .classsynopsis {
+    background: #eeeeee;
+    border: solid 1px #aaaaaa;
+    padding: 0.5em;
+}
+.programlisting {
+    background: #eeeeff;
+    border: solid 1px #aaaaff;
+    padding: 0.5em;
+}
+.variablelist {
+    padding: 4px;
+    margin-left: 3em;
+}
+.navigation {
+    background: #ffeeee;
+    border: solid 1px #ffaaaa;
+    margin-top: 0.5em;
+    margin-bottom: 0.5em;
+}
+.navigation a {
+    color: #770000;
+}
+.navigation a:visited {
+    color: #550000;
+}
+.navigation .title {
+    font-size: 200%;
+}</STYLE
+></HEAD
+><BODY
+CLASS="REFENTRY"
+BGCOLOR="#FFFFFF"
+TEXT="#000000"
+LINK="#0000FF"
+VLINK="#840084"
+ALINK="#0000FF"
+><TABLE
+WIDTH="100%"
+CLASS="navigation"
+SUMMARY="Navigation header"
+CELLPADDING="2"
+CELLSPACING="2"
+><TR
+VALIGN="middle"
+><TD
+><A
+ACCESSKEY="p"
+HREF="c20300.html"
+><IMG
+SRC="left.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Prev"></A
+></TD
+><TD
+><A
+ACCESSKEY="u"
+HREF="c20300.html"
+><IMG
+SRC="up.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Up"></A
+></TD
+><TD
+><A
+ACCESSKEY="h"
+HREF="book1.html"
+><IMG
+SRC="home.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Home"></A
+></TD
+><TH
+WIDTH="100%"
+align="center"
+>GTS Library Reference Manual</TH
+><TD
+><A
+ACCESSKEY="n"
+HREF="gts-crust-and-skeleton.html"
+><IMG
+SRC="right.png"
+WIDTH="24"
+HEIGHT="24"
+BORDER="0"
+ALT="Next"></A
+></TD
+></TR
+></TABLE
+><H1
+><A
+NAME="GTS-QUAD-EDGE-MESHES"
+></A
+>Quad-edge meshes</H1
+><DIV
+CLASS="REFNAMEDIV"
+><A
+NAME="AEN20301"
+></A
+><H2
+>Name</H2
+>Quad-edge meshes&nbsp;--&nbsp;the quad-edge data structure of Guibas and Stolfi, as a second view of a surface.</DIV
+><DIV
+CLASS="REFSYNOPSISDIV"
+><A
+NAME="AEN20302"
+></A
+><H2
+>Synopsis</H2
+><PRE
+CLASS="SYNOPSIS"
+>&#13;#include &lt;qegts.h&gt;
+
+
+struct      <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>;
+struct      <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+>GtsQuadEdge</A
+>;
+struct      <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+>;
+struct      <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+>;
+#define     <A
+HREF="gts-quad-edge-meshes.html#GTS-QFACE-HOLE:CAPS"
+>GTS_QFACE_HOLE</A
+>
+#define     <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-MARK:CAPS"
+>GTS_QEDGE_MARK</A
+>
+#define     <A
+HREF="gts-quad-edge-meshes.html#GTS-QUADEDGE:CAPS"
+>GTS_QUADEDGE</A
+>                    (e)
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-ROT"
+>gts_qedge_rot</A
+>                   (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-INV-ROT"
+>gts_qedge_inv_rot</A
+>               (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-SYM"
+>gts_qedge_sym</A
+>                   (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-ONEXT"
+>gts_qedge_onext</A
+>                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-OPREV"
+>gts_qedge_oprev</A
+>                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-DNEXT"
+>gts_qedge_dnext</A
+>                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-DPREV"
+>gts_qedge_dprev</A
+>                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-LNEXT"
+>gts_qedge_lnext</A
+>                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-LPREV"
+>gts_qedge_lprev</A
+>                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-RNEXT"
+>gts_qedge_rnext</A
+>                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-RPREV"
+>gts_qedge_rprev</A
+>                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+>*  <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-ORG"
+>gts_qedge_org</A
+>                   (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+>*  <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-DEST"
+>gts_qedge_dest</A
+>                  (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-LEFT"
+>gts_qedge_left</A
+>                  (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-RIGHT"
+>gts_qedge_right</A
+>                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>       <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-VALENCE"
+>gts_qedge_valence</A
+>               (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>       <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-FACE-SIZE"
+>gts_qedge_face_size</A
+>             (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-SPLICE"
+>gts_qedge_splice</A
+>                (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *a,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *b);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+>*  <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-NEW"
+>gts_qemesh_new</A
+>                  (<GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+>*  <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-NEW-FROM-SURFACE"
+>gts_qemesh_new_from_surface</A
+>     (<A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);
+<GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-DESTROY"
+>gts_qemesh_destroy</A
+>              (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-MAKE-EDGE"
+>gts_qemesh_make_edge</A
+>            (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+> *org,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+> *dest);
+<GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-DELETE-EDGE"
+>gts_qemesh_delete_edge</A
+>          (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-ADD-FACE"
+>gts_qemesh_add_face</A
+>             (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-faces.html#GTSFACE"
+>GtsFace</A
+> *face,
+                                             <GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+> hole);
+<GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-REMOVE-FACE"
+>gts_qemesh_remove_face</A
+>          (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+> *f);
+<GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        <A
+HREF="gts-quad-edge-meshes.html#GTS-QFACE-SET-LOOP"
+>gts_qface_set_loop</A
+>              (<A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+> *f,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-VERTEX-EDGE"
+>gts_qemesh_vertex_edge</A
+>          (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+> *v);
+<GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>       <A
+HREF="gts-quad-edge-meshes.html#GTS-QFACE-VERTICES"
+>gts_qface_vertices</A
+>              (<A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+> *f,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+> **v,
+                                             <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> max);
+<GTKDOCLINK
+HREF="GINT"
+>gint</GTKDOCLINK
+>        <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-EULER-CHARACTERISTIC"
+>gts_qemesh_euler_characteristic</A
+> (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m);
+<GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-IS-OK"
+>gts_qemesh_is_ok</A
+>                (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);
+<GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-EDGE-SWAP"
+>gts_qemesh_edge_swap</A
+>            (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);
+<GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-UPDATE-SURFACE"
+>gts_qemesh_update_surface</A
+>       (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+></DIV
+><DIV
+CLASS="REFSECT1"
+><A
+NAME="AEN20303"
+></A
+><H2
+>Description</H2
+><P
+>The quad-edge data structure of L. Guibas and J. Stolfi ("Primitives for the manipulation of general subdivisions and the computation of Voronoi diagrams", ACM Transactions on Graphics 4(2), 1985) represents a subdivision of a surface and its dual at the same time. It gives constant-time access to the next edge around a vertex or a face, which algorithms on triangulations such as the crust and skeleton extraction need.</P
+><P
+>A <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> does not replace a <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+>: it is a second view of the same objects. Its primal vertices are the <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+> of the surface, each <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+> points at the <A
+HREF="gts-faces.html#GTSFACE"
+><SPAN
+CLASS="TYPE"
+>GtsFace</SPAN
+></A
+> it mirrors and each <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+> at its <A
+HREF="gts-edges.html#GTSEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsEdge</SPAN
+></A
+>. <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-NEW-FROM-SURFACE"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_new_from_surface()</CODE
+></A
+> builds the mesh in time linear in the size of the surface; an algorithm then works on the mesh and writes its result back with <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-UPDATE-SURFACE"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_update_surface()</CODE
+></A
+>. The mesh does not own the GTS objects, so it must not outlive the surface, and after a topology change the surface must be updated before other GTS functions are used on it.</P
+><P
+>Every <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+> has four directed records (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>): records 0 and 2 are the two directions of the edge, records 1 and 3 the two directions of its dual. The edge algebra of the paper is <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-ROT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_rot()</CODE
+></A
+>, <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-SYM"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_sym()</CODE
+></A
+> and <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-ONEXT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_onext()</CODE
+></A
+>, from which the other operators (<A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-LNEXT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_lnext()</CODE
+></A
+> and so on) are derived. <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-ORG"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_org()</CODE
+></A
+>, <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-DEST"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_dest()</CODE
+></A
+>, <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-LEFT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_left()</CODE
+></A
+> and <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-RIGHT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_right()</CODE
+></A
+> give the vertices and faces of a primal record.</P
+><P
+>A face lies on the left of its boundary edges, in the order returned by <A
+HREF="gts-triangles.html#GTS-TRIANGLE-VERTICES"
+><CODE
+CLASS="FUNCTION"
+>gts_triangle_vertices()</CODE
+></A
+>; <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-UPDATE-SURFACE"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_update_surface()</CODE
+></A
+> preserves that order. The boundary loops of an open surface are represented by hole faces (<TT
+CLASS="LITERAL"
+>GTS_QFACE_HOLE</TT
+>), so that every orbit is defined. The surface must be a consistently oriented 2-manifold, with or without boundary. The quad-edge structure handles faces with any number of edges, but only triangles can be written back to a <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+>.</P
+><P
+>Topology changes are built from <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-SPLICE"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_splice()</CODE
+></A
+>, <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-MAKE-EDGE"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_make_edge()</CODE
+></A
+> and <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-DELETE-EDGE"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_delete_edge()</CODE
+></A
+>, which only rewire the rings. A new operation must then repair what those operators do not know about: the origin of re-attached edges (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>-&gt;data), the face loops (<A
+HREF="gts-quad-edge-meshes.html#GTS-QFACE-SET-LOOP"
+><CODE
+CLASS="FUNCTION"
+>gts_qface_set_loop()</CODE
+></A
+>), <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>-&gt;edge and the vertex-edge table of every vertex whose representative edge moved. <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-EDGE-SWAP"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_edge_swap()</CODE
+></A
+> is a complete example, and <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-IS-OK"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_is_ok()</CODE
+></A
+> checks the result.</P
+><PRE
+CLASS="PROGRAMLISTING"
+>gchar * err = NULL;
+GtsQEMesh * m = gts_qemesh_new_from_surface (surface, &amp;err);
+if (m == NULL) { g_warning ("%s", err); g_free (err); return; }
+
+/* visit the neighbours of a vertex, counter-clockwise */
+GtsQEdge * start = gts_qemesh_vertex_edge (m, v), * e = start;
+do {
+  GtsVertex * neighbour = gts_qedge_dest (e);
+  GtsQFace * face = gts_qedge_left (e);  /* GTS_QFACE_HOLE on the boundary */
+  e = gts_qedge_onext (e);
+} while (e != start);
+
+gts_qemesh_edge_swap (m, start);                /* topology change */
+gts_qemesh_update_surface (m, surface, &amp;err);   /* write back */
+gts_qemesh_destroy (m);</PRE
+></DIV
+><DIV
+CLASS="REFSECT1"
+><A
+NAME="AEN20304"
+></A
+><H2
+>Details</H2
+><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20309"
+></A
+><H3
+><A
+NAME="GTSQEDGE"
+></A
+>struct GtsQEdge</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>struct GtsQEdge {
+  <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *next;
+  <GTKDOCLINK
+HREF="GPOINTER"
+>gpointer</GTKDOCLINK
+> data;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> idx;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> flags;
+};</PRE
+><P
+>One of the four directed records of a <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+>. Records 0 and 2 are the two orientations of the primal edge, records 1 and 3 their duals. Records are part of their quad-edge, so <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-ROT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_rot()</CODE
+></A
+>, <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-SYM"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_sym()</CODE
+></A
+> and <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-INV-ROT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_inv_rot()</CODE
+></A
+> are constant-time pointer arithmetic.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20305"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>next</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the Onext ring: the next record counter-clockwise around the origin (<A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-ONEXT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_onext()</CODE
+></A
+>).</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20306"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GPOINTER"
+>gpointer</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>data</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>for a primal record, its origin <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+>; for a dual record, the <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+> on whose boundary it starts (see <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-LEFT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_left()</CODE
+></A
+> and <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-RIGHT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_right()</CODE
+></A
+>).</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20307"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>idx</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>position of the record, 0 to 3, inside its <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20308"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>flags</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>GTS_QEDGE_MARK</TT
+>, reserved for the library.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20315"
+></A
+><H3
+><A
+NAME="GTSQUADEDGE"
+></A
+>struct GtsQuadEdge</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>struct GtsQuadEdge {
+  <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> e[4];
+  <A
+HREF="gts-edges.html#GTSEDGE"
+>GtsEdge</A
+> *edge;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> index;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> flags;
+  <GTKDOCLINK
+HREF="GPOINTER"
+>gpointer</GTKDOCLINK
+> user;
+};</PRE
+><P
+>One edge of a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> together with its dual: four <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+> records. <A
+HREF="gts-quad-edge-meshes.html#GTS-QUADEDGE:CAPS"
+><CODE
+CLASS="FUNCTION"
+>GTS_QUADEDGE()</CODE
+></A
+> gives the quad-edge of a record.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20310"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>e[4]</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the records: 0 and 2 primal, 1 and 3 dual.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20311"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-edges.html#GTSEDGE"
+>GtsEdge</A
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>edge</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the <A
+HREF="gts-edges.html#GTSEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsEdge</SPAN
+></A
+> mirrored, or <TT
+CLASS="LITERAL"
+>NULL</TT
+> if there is none (yet), for instance after <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-EDGE-SWAP"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_edge_swap()</CODE
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20312"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>index</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>position in <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>-&gt;quads.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20313"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>flags</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>GTS_QUADEDGE_CRUST</TT
+> or <TT
+CLASS="LITERAL"
+>GTS_QUADEDGE_SKELETON</TT
+>, set by <A
+HREF="gts-crust-and-skeleton.html#GTS-QEMESH-CRUST-SKELETON"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_crust_skeleton()</CODE
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20314"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GPOINTER"
+>gpointer</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>user</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>free for applications.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20321"
+></A
+><H3
+><A
+NAME="GTSQFACE"
+></A
+>struct GtsQFace</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>struct GtsQFace {
+  <A
+HREF="gts-faces.html#GTSFACE"
+>GtsFace</A
+> *face;
+  <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *edge;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> flags;
+  <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> index;
+  <GTKDOCLINK
+HREF="GPOINTER"
+>gpointer</GTKDOCLINK
+> user;
+};</PRE
+><P
+>A face of a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>: a real face, or a hole standing for a boundary loop of an open surface (<TT
+CLASS="LITERAL"
+>GTS_QFACE_HOLE</TT
+>).</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20316"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-faces.html#GTSFACE"
+>GtsFace</A
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>face</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the <A
+HREF="gts-faces.html#GTSFACE"
+><SPAN
+CLASS="TYPE"
+>GtsFace</SPAN
+></A
+> mirrored; <TT
+CLASS="LITERAL"
+>NULL</TT
+> for holes and for faces not written back yet.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20317"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>edge</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>an edge with this face on its left; the face boundary is its Lnext loop.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20318"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>flags</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>GTS_QFACE_HOLE</TT
+> for a boundary loop.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20319"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>index</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>position in <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>-&gt;faces.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20320"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GPOINTER"
+>gpointer</GTKDOCLINK
+>&nbsp;<CODE
+CLASS="STRUCTFIELD"
+>user</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>free for applications.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20326"
+></A
+><H3
+><A
+NAME="GTSQEMESH"
+></A
+>struct GtsQEMesh</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>struct GtsQEMesh {
+  <GTKDOCLINK
+HREF="GPTRARRAY"
+>GPtrArray</GTKDOCLINK
+> *quads;
+  <GTKDOCLINK
+HREF="GPTRARRAY"
+>GPtrArray</GTKDOCLINK
+> *faces;
+  <GTKDOCLINK
+HREF="GHASHTABLE"
+>GHashTable</GTKDOCLINK
+> *vertex_edge;
+  <A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *surface;
+};</PRE
+><P
+>A quad-edge mesh: a second view of a <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+>, built with <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-NEW-FROM-SURFACE"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_new_from_surface()</CODE
+></A
+>. It refers to the vertices, edges and faces of the surface without owning them.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20322"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GPTRARRAY"
+>GPtrArray</GTKDOCLINK
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>quads</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>all the <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+> of the mesh.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20323"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GPTRARRAY"
+>GPtrArray</GTKDOCLINK
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>faces</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>all the <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+> of the mesh, real faces and holes.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20324"><SPAN
+STYLE="white-space: nowrap"
+><GTKDOCLINK
+HREF="GHASHTABLE"
+>GHashTable</GTKDOCLINK
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>vertex_edge</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>maps each <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+> to a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+> leaving it (see <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-VERTEX-EDGE"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_vertex_edge()</CODE
+></A
+>).</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20325"><SPAN
+STYLE="white-space: nowrap"
+><A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+>&nbsp;*<CODE
+CLASS="STRUCTFIELD"
+>surface</CODE
+>;</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the surface last read from or written to.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20327"
+></A
+><H3
+><A
+NAME="GTS-QFACE-HOLE:CAPS"
+></A
+>GTS_QFACE_HOLE</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>#define GTS_QFACE_HOLE           (1 &lt;&lt; 0)</PRE
+><P
+>Flag of <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>-&gt;flags: the face record stands for a boundary loop of an open surface, not for a real face. Its <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>-&gt;face is <TT
+CLASS="LITERAL"
+>NULL</TT
+>. With hole faces every Lnext orbit is defined, so a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> is always a closed surface.</P
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20328"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-MARK:CAPS"
+></A
+>GTS_QEDGE_MARK</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>#define GTS_QEDGE_MARK           (1 &lt;&lt; 0)</PRE
+><P
+>Flag of <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>-&gt;flags used by the library as scratch space during traversals. It is always clear between calls.</P
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20330"
+></A
+><H3
+><A
+NAME="GTS-QUADEDGE:CAPS"
+></A
+>GTS_QUADEDGE()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+>#define GTS_QUADEDGE(e)          ((GtsQuadEdge *) ((e) - (e)-&gt;idx))</PRE
+><P
+>Evaluates to the <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+> that owns the record <CODE
+CLASS="PARAMETER"
+>e</CODE
+>.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20329"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20333"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-ROT"
+></A
+>gts_qedge_rot ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_rot                   (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Rot of Guibas and Stolfi: the dual of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, rotated by 90 degrees counter-clockwise, i.e. directed from the right face of <CODE
+CLASS="PARAMETER"
+>e</CODE
+> to its left face.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20331"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20332"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Rot(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20336"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-INV-ROT"
+></A
+>gts_qedge_inv_rot ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_inv_rot               (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>The inverse of <A
+HREF="gts-quad-edge-meshes.html#GTS-QEDGE-ROT"
+><CODE
+CLASS="FUNCTION"
+>gts_qedge_rot()</CODE
+></A
+>: the dual of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, rotated by 90 degrees clockwise, from the left face of <CODE
+CLASS="PARAMETER"
+>e</CODE
+> to its right face.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20334"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20335"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Rot<SUP>-1</SUP>(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20339"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-SYM"
+></A
+>gts_qedge_sym ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_sym                   (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Sym: the same edge as <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, in the opposite direction.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20337"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20338"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Sym(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20342"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-ONEXT"
+></A
+>gts_qedge_onext ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_onext                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Onext: the next edge counter-clockwise around the origin of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, with the same origin.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20340"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20341"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Onext(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20345"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-OPREV"
+></A
+>gts_qedge_oprev ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_oprev                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Oprev: the next edge clockwise around the origin of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, with the same origin.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20343"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20344"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Oprev(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20348"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-DNEXT"
+></A
+>gts_qedge_dnext ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_dnext                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Dnext: the next edge counter-clockwise around the destination of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, with the same destination.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20346"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20347"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Dnext(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20351"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-DPREV"
+></A
+>gts_qedge_dprev ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_dprev                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Dprev: the next edge clockwise around the destination of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, with the same destination.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20349"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20350"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Dprev(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20354"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-LNEXT"
+></A
+>gts_qedge_lnext ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_lnext                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Lnext: the next edge counter-clockwise around the left face of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, with the same left face: the edge that follows <CODE
+CLASS="PARAMETER"
+>e</CODE
+> on the boundary of that face.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20352"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20353"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Lnext(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20357"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-LPREV"
+></A
+>gts_qedge_lprev ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_lprev                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Lprev: the next edge clockwise around the left face of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>: the edge that precedes <CODE
+CLASS="PARAMETER"
+>e</CODE
+> on the boundary of that face.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20355"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20356"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Lprev(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20360"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-RNEXT"
+></A
+>gts_qedge_rnext ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_rnext                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Rnext: the next edge counter-clockwise around the right face of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, with the same right face.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20358"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20359"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Rnext(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20363"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-RPREV"
+></A
+>gts_qedge_rprev ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qedge_rprev                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Rprev: the next edge clockwise around the right face of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, with the same right face.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20361"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20362"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>Rprev(<CODE
+CLASS="PARAMETER"
+>e</CODE
+>).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20366"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-ORG"
+></A
+>gts_qedge_org ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+>*  gts_qedge_org                   (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Only meaningful for a primal record.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20364"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20365"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the origin <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+> of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20369"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-DEST"
+></A
+>gts_qedge_dest ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+>*  gts_qedge_dest                  (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Only meaningful for a primal record.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20367"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20368"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the destination <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+> of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20372"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-LEFT"
+></A
+>gts_qedge_left ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+>*   gts_qedge_left                  (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>A hole face (<TT
+CLASS="LITERAL"
+>GTS_QFACE_HOLE</TT
+>) if <CODE
+CLASS="PARAMETER"
+>e</CODE
+> is on the boundary of an open surface.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20370"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20371"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+> on the left of the primal record <CODE
+CLASS="PARAMETER"
+>e</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20375"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-RIGHT"
+></A
+>gts_qedge_right ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+>*   gts_qedge_right                 (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>A hole face (<TT
+CLASS="LITERAL"
+>GTS_QFACE_HOLE</TT
+>) if the other direction of <CODE
+CLASS="PARAMETER"
+>e</CODE
+> is on the boundary of an open surface.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20373"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20374"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+> on the right of the primal record <CODE
+CLASS="PARAMETER"
+>e</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20378"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-VALENCE"
+></A
+>gts_qedge_valence ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>       gts_qedge_valence               (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20376"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20377"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the number of edges in the Onext ring of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, i.e. the number
+of edges leaving the origin of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20381"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-FACE-SIZE"
+></A
+>gts_qedge_face_size ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>       gts_qedge_face_size             (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20379"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20380"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the number of edges in the Lnext loop of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, i.e. the number
+of edges bounding the face on the left of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20384"
+></A
+><H3
+><A
+NAME="GTS-QEDGE-SPLICE"
+></A
+>gts_qedge_splice ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        gts_qedge_splice                (<A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *a,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *b);</PRE
+><P
+>The splice operator of Guibas &amp; Stolfi. If <CODE
+CLASS="PARAMETER"
+>a</CODE
+> and <CODE
+CLASS="PARAMETER"
+>b</CODE
+> are on different
+Onext rings the rings are merged; if they are on the same ring it is
+split in two. The dual rings are updated accordingly. Vertex and face
+payloads are not touched.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20382"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>a</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20383"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>b</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20386"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-NEW"
+></A
+>gts_qemesh_new ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+>*  gts_qemesh_new                  (<GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>);</PRE
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20385"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a new, empty <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20390"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-NEW-FROM-SURFACE"
+></A
+>gts_qemesh_new_from_surface ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+>*  gts_qemesh_new_from_surface     (<A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+><P
+>Builds the quad-edge mesh of <CODE
+CLASS="PARAMETER"
+>s</CODE
+>. The result refers to the vertices,
+edges and faces of <CODE
+CLASS="PARAMETER"
+>s</CODE
+> without owning them, so it must not outlive them.</P
+><P
+>Each <A
+HREF="gts-edges.html#GTSEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsEdge</SPAN
+></A
+> becomes one quad-edge, so the construction is linear in
+the size of <CODE
+CLASS="PARAMETER"
+>s</CODE
+>. Face orientation is taken from
+<A
+HREF="gts-triangles.html#GTS-TRIANGLE-VERTICES-EDGES"
+><CODE
+CLASS="FUNCTION"
+>gts_triangle_vertices_edges()</CODE
+></A
+>. The surface must be a consistently
+oriented 2-manifold, possibly with boundary: an edge shared by more
+than two faces, two faces that traverse a shared edge in the same
+direction, or a vertex whose faces do not form a single fan make the
+conversion fail.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20387"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>s</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20388"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>error</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for an error message (to be freed with <GTKDOCLINK
+HREF="G-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_free()</CODE
+></GTKDOCLINK
+>),
+or <TT
+CLASS="LITERAL"
+>NULL</TT
+>. *<CODE
+CLASS="PARAMETER"
+>error</CODE
+> must be <TT
+CLASS="LITERAL"
+>NULL</TT
+> on entry.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20389"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a new <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>, or <TT
+CLASS="LITERAL"
+>NULL</TT
+> (with <CODE
+CLASS="PARAMETER"
+>error</CODE
+> set) on failure.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20392"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-DESTROY"
+></A
+>gts_qemesh_destroy ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        gts_qemesh_destroy              (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m);</PRE
+><P
+>Frees <CODE
+CLASS="PARAMETER"
+>m</CODE
+>. The <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+>, <A
+HREF="gts-faces.html#GTSFACE"
+><SPAN
+CLASS="TYPE"
+>GtsFace</SPAN
+></A
+> and <A
+HREF="gts-edges.html#GTSEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsEdge</SPAN
+></A
+> objects it refers to
+belong to the <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+> and are not touched.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20391"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+> or <TT
+CLASS="LITERAL"
+>NULL</TT
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20397"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-MAKE-EDGE"
+></A
+>gts_qemesh_make_edge ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qemesh_make_edge            (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+> *org,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+> *dest);</PRE
+><P
+>The MakeEdge operator: adds an isolated edge to <CODE
+CLASS="PARAMETER"
+>m</CODE
+>. Its left and right
+faces are unset (<TT
+CLASS="LITERAL"
+>NULL</TT
+>). If <CODE
+CLASS="PARAMETER"
+>org</CODE
+> or <CODE
+CLASS="PARAMETER"
+>dest</CODE
+> has no outgoing edge yet the
+new edge becomes its representative.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20393"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20394"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>org</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>origin vertex, or <TT
+CLASS="LITERAL"
+>NULL</TT
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20395"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>dest</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>destination vertex, or <TT
+CLASS="LITERAL"
+>NULL</TT
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20396"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the new primal edge, directed from <CODE
+CLASS="PARAMETER"
+>org</CODE
+> to <CODE
+CLASS="PARAMETER"
+>dest</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20400"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-DELETE-EDGE"
+></A
+>gts_qemesh_delete_edge ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        gts_qemesh_delete_edge          (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>The DeleteEdge operator: detaches <CODE
+CLASS="PARAMETER"
+>e</CODE
+> from its rings and frees it.
+Deleting an edge merges the faces on its two sides; the caller is
+responsible for updating face payloads, <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>-&gt;edge pointers and
+the entries of the vertex-edge table that referred to <CODE
+CLASS="PARAMETER"
+>e</CODE
+>.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20398"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20399"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+> of <CODE
+CLASS="PARAMETER"
+>m</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20405"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-ADD-FACE"
+></A
+>gts_qemesh_add_face ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+>*   gts_qemesh_add_face             (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-faces.html#GTSFACE"
+>GtsFace</A
+> *face,
+                                             <GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+> hole);</PRE
+><P
+>Adds a face record to <CODE
+CLASS="PARAMETER"
+>m</CODE
+>. Use <A
+HREF="gts-quad-edge-meshes.html#GTS-QFACE-SET-LOOP"
+><CODE
+CLASS="FUNCTION"
+>gts_qface_set_loop()</CODE
+></A
+> afterwards to
+attach it to a loop of edges.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20401"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20402"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>face</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the <A
+HREF="gts-faces.html#GTSFACE"
+><SPAN
+CLASS="TYPE"
+>GtsFace</SPAN
+></A
+> mirrored by the new record, or <TT
+CLASS="LITERAL"
+>NULL</TT
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20403"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>hole</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>whether the new face stands for a boundary loop.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20404"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the new <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20408"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-REMOVE-FACE"
+></A
+>gts_qemesh_remove_face ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        gts_qemesh_remove_face          (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+> *f);</PRE
+><P
+>Removes and frees the face record <CODE
+CLASS="PARAMETER"
+>f</CODE
+>. Edges whose left face is <CODE
+CLASS="PARAMETER"
+>f</CODE
+> are
+left dangling: re-label them with <A
+HREF="gts-quad-edge-meshes.html#GTS-QFACE-SET-LOOP"
+><CODE
+CLASS="FUNCTION"
+>gts_qface_set_loop()</CODE
+></A
+> first.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20406"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20407"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>f</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+> of <CODE
+CLASS="PARAMETER"
+>m</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20411"
+></A
+><H3
+><A
+NAME="GTS-QFACE-SET-LOOP"
+></A
+>gts_qface_set_loop ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="VOID"
+>void</GTKDOCLINK
+>        gts_qface_set_loop              (<A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+> *f,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Makes <CODE
+CLASS="PARAMETER"
+>f</CODE
+> the left face of every edge in the Lnext loop of <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, and
+<CODE
+CLASS="PARAMETER"
+>e</CODE
+> its representative edge.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20409"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>f</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20410"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20415"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-VERTEX-EDGE"
+></A
+>gts_qemesh_vertex_edge ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+>*   gts_qemesh_vertex_edge          (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+> *v);</PRE
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20412"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20413"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>v</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20414"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>an edge of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> leaving <CODE
+CLASS="PARAMETER"
+>v</CODE
+>, or <TT
+CLASS="LITERAL"
+>NULL</TT
+> if <CODE
+CLASS="PARAMETER"
+>v</CODE
+> is not in <CODE
+CLASS="PARAMETER"
+>m</CODE
+>.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20420"
+></A
+><H3
+><A
+NAME="GTS-QFACE-VERTICES"
+></A
+>gts_qface_vertices ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+>       gts_qface_vertices              (<A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+>GtsQFace</A
+> *f,
+                                             <A
+HREF="gts-vertices.html#GTSVERTEX"
+>GtsVertex</A
+> **v,
+                                             <GTKDOCLINK
+HREF="GUINT"
+>guint</GTKDOCLINK
+> max);</PRE
+><P
+>Fills <CODE
+CLASS="PARAMETER"
+>v</CODE
+> with the vertices of <CODE
+CLASS="PARAMETER"
+>f</CODE
+> in order (face on the left).</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20416"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>f</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20417"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>v</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>an array of at least <CODE
+CLASS="PARAMETER"
+>max</CODE
+> <A
+HREF="gts-vertices.html#GTSVERTEX"
+><SPAN
+CLASS="TYPE"
+>GtsVertex</SPAN
+></A
+> pointers.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20418"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>max</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>size of <CODE
+CLASS="PARAMETER"
+>v</CODE
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20419"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>the number of vertices of <CODE
+CLASS="PARAMETER"
+>f</CODE
+>, which may exceed <CODE
+CLASS="PARAMETER"
+>max</CODE
+>, in which
+case only the first <CODE
+CLASS="PARAMETER"
+>max</CODE
+> were stored.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20423"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-EULER-CHARACTERISTIC"
+></A
+>gts_qemesh_euler_characteristic ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GINT"
+>gint</GTKDOCLINK
+>        gts_qemesh_euler_characteristic (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m);</PRE
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20421"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20422"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>V - E + F, counting hole faces as faces (so a sphere gives
+2 whether or not it has been cut open).</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20427"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-IS-OK"
+></A
+>gts_qemesh_is_ok ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    gts_qemesh_is_ok                (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+><P
+>Checks the quad-edge axioms on every record, that each vertex owns
+exactly one Onext ring and each face exactly one Lnext loop, that those
+rings and loops together cover every edge once, and that every
+mirrored <A
+HREF="gts-edges.html#GTSEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsEdge</SPAN
+></A
+> really joins the endpoints of its quad-edge.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20424"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20425"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>error</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for an error message (to be freed with <GTKDOCLINK
+HREF="G-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_free()</CODE
+></GTKDOCLINK
+>),
+or <TT
+CLASS="LITERAL"
+>NULL</TT
+>. *<CODE
+CLASS="PARAMETER"
+>error</CODE
+> must be <TT
+CLASS="LITERAL"
+>NULL</TT
+> on entry.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20426"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>TRUE</TT
+> if <CODE
+CLASS="PARAMETER"
+>m</CODE
+> is a valid quad-edge mesh.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20431"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-EDGE-SWAP"
+></A
+>gts_qemesh_edge_swap ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    gts_qemesh_edge_swap            (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+>GtsQEdge</A
+> *e);</PRE
+><P
+>Flips the diagonal <CODE
+CLASS="PARAMETER"
+>e</CODE
+> of the quadrilateral formed by the two triangles
+on either side of it (the Swap operator of Guibas &amp; Stolfi, with
+payload maintenance). <CODE
+CLASS="PARAMETER"
+>e</CODE
+> keeps its identity but is re-directed from
+the apex of its right triangle to the apex of its left triangle; each
+of the two <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+> records keeps its identity and takes over the
+new triangle on its side. The <A
+HREF="gts-edges.html#GTSEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsEdge</SPAN
+></A
+> mirrored by <CODE
+CLASS="PARAMETER"
+>e</CODE
+>, if any, is
+dropped (set to <TT
+CLASS="LITERAL"
+>NULL</TT
+>) since it no longer matches.</P
+><P
+>The flip is refused, leaving <CODE
+CLASS="PARAMETER"
+>m</CODE
+> unchanged, if <CODE
+CLASS="PARAMETER"
+>e</CODE
+> is a boundary edge,
+if either neighbouring face is not a triangle, or if the two apexes
+coincide or are already joined by an edge (the flip would create a
+double edge). Geometry is not examined: a flip across a non-convex
+quadrilateral produces a topologically valid but folded mesh.</P
+><P
+>The change is only visible to the <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+> after
+<A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-UPDATE-SURFACE"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_update_surface()</CODE
+></A
+>.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20428"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20429"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>e</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQEdge</SPAN
+></A
+> of <CODE
+CLASS="PARAMETER"
+>m</CODE
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20430"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>TRUE</TT
+> if the edge was flipped.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+><HR><DIV
+CLASS="REFSECT2"
+><A
+NAME="AEN20436"
+></A
+><H3
+><A
+NAME="GTS-QEMESH-UPDATE-SURFACE"
+></A
+>gts_qemesh_update_surface ()</H3
+><PRE
+CLASS="PROGRAMLISTING"
+><GTKDOCLINK
+HREF="GBOOLEAN"
+>gboolean</GTKDOCLINK
+>    gts_qemesh_update_surface       (<A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+>GtsQEMesh</A
+> *m,
+                                             <A
+HREF="gts-surfaces.html#GTSSURFACE"
+>GtsSurface</A
+> *s,
+                                             <GTKDOCLINK
+HREF="GCHAR"
+>gchar</GTKDOCLINK
+> **error);</PRE
+><P
+>Makes <CODE
+CLASS="PARAMETER"
+>s</CODE
+> contain exactly the faces of <CODE
+CLASS="PARAMETER"
+>m</CODE
+>. A face of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> whose
+<A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>-&gt;face is already in <CODE
+CLASS="PARAMETER"
+>s</CODE
+> with the same oriented vertices is
+left untouched (so attributes attached to it survive); every other
+face of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> gets a new <A
+HREF="gts-faces.html#GTSFACE"
+><SPAN
+CLASS="TYPE"
+>GtsFace</SPAN
+></A
+>, reusing existing <A
+HREF="gts-edges.html#GTSEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsEdge</SPAN
+></A
+> objects
+between its vertices where possible; faces of <CODE
+CLASS="PARAMETER"
+>s</CODE
+> that <CODE
+CLASS="PARAMETER"
+>m</CODE
+> no longer
+has are removed. Afterwards the <A
+HREF="gts-quad-edge-meshes.html#GTSQFACE"
+><SPAN
+CLASS="TYPE"
+>GtsQFace</SPAN
+></A
+>-&gt;face and <A
+HREF="gts-quad-edge-meshes.html#GTSQUADEDGE"
+><SPAN
+CLASS="TYPE"
+>GtsQuadEdge</SPAN
+></A
+>-&gt;edge
+pointers of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> are refreshed.</P
+><P
+>All faces of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> (hole faces excepted) must be triangles; this is
+checked before <CODE
+CLASS="PARAMETER"
+>s</CODE
+> is modified. The vertices of <CODE
+CLASS="PARAMETER"
+>m</CODE
+> must be alive and
+still used by at least one face that remains in <CODE
+CLASS="PARAMETER"
+>s</CODE
+>, otherwise GTS
+destroys them as floating vertices. Apart from the above, <CODE
+CLASS="PARAMETER"
+>m</CODE
+> should
+pass <A
+HREF="gts-quad-edge-meshes.html#GTS-QEMESH-IS-OK"
+><CODE
+CLASS="FUNCTION"
+>gts_qemesh_is_ok()</CODE
+></A
+>, and must not contain two faces with the same
+vertices.</P
+><P
+></P
+><TABLE
+CLASS="variablelist"
+BORDER="0"
+CELLSPACING="0"
+CELLPADDING="4"
+><TBODY
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20432"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>m</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-quad-edge-meshes.html#GTSQEMESH"
+><SPAN
+CLASS="TYPE"
+>GtsQEMesh</SPAN
+></A
+>.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20433"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>s</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>a <A
+HREF="gts-surfaces.html#GTSSURFACE"
+><SPAN
+CLASS="TYPE"
+>GtsSurface</SPAN
+></A
+>, usually the one <CODE
+CLASS="PARAMETER"
+>m</CODE
+> was built from.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20434"><SPAN
+STYLE="white-space: nowrap"
+><CODE
+CLASS="PARAMETER"
+>error</CODE
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+>location for an error message (to be freed with <GTKDOCLINK
+HREF="G-FREE"
+><CODE
+CLASS="FUNCTION"
+>g_free()</CODE
+></GTKDOCLINK
+>),
+or <TT
+CLASS="LITERAL"
+>NULL</TT
+>. *<CODE
+CLASS="PARAMETER"
+>error</CODE
+> must be <TT
+CLASS="LITERAL"
+>NULL</TT
+> on entry.</P
+></TD
+></TR
+><TR
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><A
+NAME="AEN20435"><SPAN
+STYLE="white-space: nowrap"
+><SPAN
+CLASS="emphasis"
+><I
+CLASS="EMPHASIS"
+>Returns</I
+></SPAN
+>&nbsp;:</SPAN
+></TD
+><TD
+ALIGN="LEFT"
+VALIGN="TOP"
+><P
+><TT
+CLASS="LITERAL"
+>TRUE</TT
+> on success.</P
+></TD
+></TR
+></TBODY
+></TABLE
+></DIV
+></DIV
+><TABLE
+CLASS="navigation"
+WIDTH="100%"
+SUMMARY="Navigation footer"
+CELLPADDING="2"
+CELLSPACING="2"
+><TR
+VALIGN="middle"
+><TD
+ALIGN="left"
+><A
+ACCESSKEY="p"
+HREF="c20300.html"
+><B
+>&lt;&lt;&lt;&nbsp;Quad-edge meshes, crust and skeleton, terrain refinement</B
+></A
+></TD
+><TD
+ALIGN="right"
+><A
+ACCESSKEY="n"
+HREF="gts-crust-and-skeleton.html"
+><B
+>Crust and skeleton&nbsp;&gt;&gt;&gt;</B
+></A
+></TD
+></TR
+></TABLE
+></BODY
+></HTML
+>

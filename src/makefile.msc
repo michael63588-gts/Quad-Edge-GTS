@@ -73,7 +73,10 @@ gts_OBJECTS = \
 	partition.obj \
 	isotetra.obj \
 	curvature.obj \
-	tribox3.obj
+	tribox3.obj \
+	qedge.obj \
+	crust.obj \
+	terrain.obj
 
 gts-$(GTS_VER).dll : $(gts_OBJECTS) gts.def
 	$(CC) $(CFLAGS) $(LIBS) -LD -Fegts-$(GTS_VER).dll $(gts_OBJECTS)  $(LDFLAGS) /def:gts.def

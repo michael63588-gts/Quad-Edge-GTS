@@ -1,4 +1,4 @@
-# rules.mif -- generic targets and rules of the Open Watcom v2 build of GTS
+# rules.mif -- generic targets and rules of the Open Watcom v2 build of qegts
 #
 # Included at the end of a component makefile.wat (src, examples, test\*),
 # after watcom.mif.

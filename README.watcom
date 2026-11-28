@@ -1,5 +1,5 @@
-Building GTS with Open Watcom v2
-================================
+Building qegts with Open Watcom v2
+==================================
 
 A third build next to autotools and CMake (and the MSVC makefiles): wmake
 makefiles for the library, the example programs and the test programs, for
@@ -22,14 +22,14 @@ Quick start
 -----------
 
   wmake -f makefile.wat                         library, examples and tests
-  wmake -f makefile.wat check                   ... and run the tests
+  wmake -f makefile.wat check                   ... and run the qedge tests
   wmake -f makefile.wat GLIB_PREFIX=D:\glib     GLib somewhere else
   wmake -f makefile.wat DEBUG=1                 -d2 -od, linked with debug all
   wmake -f makefile.wat clean
   wmake -f makefile.wat rebuild                 clean, then everything
 
 The makefiles are called makefile.wat, so always pass -f makefile.wat (a plain
-"wmake" would read the GNU Makefile of test, or nothing). Each directory
+"wmake" would read the GNU Makefile of test\qedge, or nothing). Each directory
 can also be built on its own, e.g. "cd examples" then "wmake -f makefile.wat",
 once the library is built. GLIB_PREFIX must be absolute and without spaces.
 
@@ -42,12 +42,13 @@ What is built where
 -------------------
 
   src\ow\gts.lib            the library (static), with watcom\owcompat.c
-  src\ow\include            gts.h and gtsconfig.h, for the programs
-  examples\ow\*.exe         the examples of examples\Makefile.am;
-                            set.c becomes gtsset.exe
+  src\ow\include            gts.h, qegts.h and gtsconfig.h, for the programs
+  examples\ow\*.exe         the examples of examples\Makefile.am, plus contours
+                            and terrainrefine; set.c becomes gtsset.exe
   test\boolean\ow\*.exe     gtsset, boole, cubes
   test\coarsen\ow\*.exe     cartesian, c1, c2, c3, double_prism
   test\delaunay\ow\*.exe    cartesian, random
+  test\qedge\ow\*.exe       qetest, crusttest, terraintest (run by "check")
 
 Everything goes into an ow\ subdirectory, so the .obj and .exe files of the
 MSVC build next to the sources are never used or overwritten. The only file
@@ -107,6 +108,8 @@ Source changes for Open Watcom
 All of them are neutral for GCC and MSVC.
 
   src\rounding.h         Open Watcom branch (x87 double precision, see above)
+  src\qedge.c            two local arrays initialized from variables, which
+                         C89 (and wcc386) does not allow, now set by a loop
   test\coarsen\c2.c      edge_collapse() takes a GtsCoarsenFunc and its data,
                          as in c3.c; gts_volume_optimized_vertex() was called
                          without its parameters (it now gets the defaults of

@@ -54,7 +54,10 @@ TESTS = \
 	.\..\test\coarsen\cartesian.exe	\
 	.\..\test\coarsen\double_prism.exe	\
 	.\..\test\delaunay\cartesian.exe	\
-	.\..\test\delaunay\random.exe
+	.\..\test\delaunay\random.exe	\
+	.\..\test\qedge\crusttest.exe	\
+	.\..\test\qedge\qetest.exe	\
+	.\..\test\qedge\terraintest.exe	
 
 
 all : \

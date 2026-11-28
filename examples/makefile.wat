@@ -1,11 +1,11 @@
-# makefile.wat -- Open Watcom v2 wmake makefile for the GTS example programs
+# makefile.wat -- Open Watcom v2 wmake makefile for the qegts example programs
 #
 #   cd examples
 #   wmake -f makefile.wat           build the programs into examples\ow
 #   wmake -f makefile.wat clean     remove examples\ow
 #
 # Build the library first (src\makefile.wat, or the top-level makefile.wat).
-# The programs of Makefile.am; set.c is built
+# The programs of Makefile.am, plus contours and terrainrefine; set.c is built
 # as gtsset.exe ("set" is a command of cmd.exe). happrox needs libnetpbm and
 # is not built. getopt comes from MSVC\GETOPT.C and MSVC\GETOPTL.C.
 # Options (GLIB_PREFIX=..., DEBUG=1): see README.watcom.
@@ -34,7 +34,7 @@ PROGRAMS = &
 	transform.exe delaunay.exe gtsset.exe volume.exe cleanup.exe &
 	coarsen.exe refine.exe iso.exe gtstoc.exe oocs.exe partition.exe &
 	traverse.exe cartesian.exe split.exe smooth.exe sphere.exe &
-	stripe.exe optimize.exe merge.exe
+	stripe.exe optimize.exe merge.exe contours.exe terrainrefine.exe
 
 all: $(PROGRAMS) .SYMBOLIC
 	@%null
@@ -61,6 +61,8 @@ sphere.exe: sphere.obj $(PROG_DEPS)
 stripe.exe: stripe.obj $(PROG_DEPS)
 optimize.exe: optimize.obj $(PROG_DEPS)
 merge.exe: merge.obj $(PROG_DEPS)
+contours.exe: contours.obj $(PROG_DEPS)
+terrainrefine.exe: terrainrefine.obj $(PROG_DEPS)
 
 # set.c -> gtsset.exe (the gtsset.c copy left by the MSVC build is not used)
 gtsset.obj: ..\set.c .AUTODEPEND

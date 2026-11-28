@@ -79,7 +79,8 @@ am_libgts_la_OBJECTS = object.lo point.lo vertex.lo segment.lo edge.lo \
 	heap.lo eheap.lo fifo.lo matrix.lo surface.lo stripe.lo \
 	vopt.lo refine.lo iso.lo isotetra.lo split.lo psurface.lo \
 	hsurface.lo cdt.lo boolean.lo named.lo oocs.lo container.lo \
-	graph.lo pgraph.lo partition.lo curvature.lo tribox3.lo
+	graph.lo pgraph.lo partition.lo curvature.lo tribox3.lo \
+	qedge.lo crust.lo terrain.lo
 libgts_la_OBJECTS = $(am_libgts_la_OBJECTS)
 libgts_la_LINK = $(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) \
 	$(LIBTOOLFLAGS) --mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) \
@@ -267,6 +268,7 @@ libgts_la_SOURCES = \
 	bbtree.c \
 	misc.c \
 	gts.h \
+	qegts.h \
 	gts-private.h \
 	predicates.c \
 	predicates.h \
@@ -293,10 +295,13 @@ libgts_la_SOURCES = \
 	pgraph.c \
 	partition.c \
 	curvature.c \
-	tribox3.c
+	tribox3.c \
+	qedge.c \
+	crust.c \
+	terrain.c
 
 include_HEADERS = \
-	gts.h gtsconfig.h
+	gts.h gtsconfig.h qegts.h
 
 CLEANFILES = $(BUILT_SOURCES)
 EXTRA_DIST = \
@@ -445,6 +450,9 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/point.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/predicates.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/psurface.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/qedge.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/crust.Plo@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/terrain.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/refine.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/segment.Plo@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/split.Plo@am__quote@

@@ -1,10 +1,11 @@
-# makefile.wat -- Open Watcom v2 wmake makefile for GTS
+# makefile.wat -- Open Watcom v2 wmake makefile for qegts
 #
 #   wmake -f makefile.wat               library, examples and tests
 #   wmake -f makefile.wat lib           src\ow\gts.lib only
 #   wmake -f makefile.wat examples      library and examples
 #   wmake -f makefile.wat tests         library and test programs
-#   wmake -f makefile.wat check         library and tests, then run the tests
+#   wmake -f makefile.wat check         library and tests, then run the
+#                                       quad-edge, crust and terrain tests
 #   wmake -f makefile.wat clean         remove every ow\ output directory
 #   wmake -f makefile.wat rebuild       clean, then build everything
 #

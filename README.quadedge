@@ -1,0 +1,220 @@
+Quad-edge extension for GTS
+===========================
+
+src/qedge.c, with its declarations in src/qegts.h, adds the quad-edge
+structure of Guibas & Stolfi (ACM Trans. Graphics 4(2), 1985) to the
+library.  src/gts.h is the unmodified upstream header: existing GTS code
+and the GtsSurface/GtsFace/GtsEdge/GtsVertex structures are unchanged, and
+the quad-edge mesh is a second view of the same objects.  Programs that use
+the quad-edge, crust/skeleton or terrain functions include
+
+  #include <qegts.h>          (which includes <gts.h>)
+
+The code is compiled into libgts, so no additional library is needed.
+
+Typical use
+-----------
+
+  gchar * err = NULL;
+  GtsQEMesh * m = gts_qemesh_new_from_surface (surface, &err);
+  if (m == NULL) { g_warning ("%s", err); g_free (err); return; }
+
+  /* visit the neighbours of a vertex, counter-clockwise */
+  GtsQEdge * start = gts_qemesh_vertex_edge (m, v), * e = start;
+  do {
+    GtsVertex * neighbour = gts_qedge_dest (e);
+    GtsQFace * face = gts_qedge_left (e);  /* check face->flags for
+                                              GTS_QFACE_HOLE (boundary) */
+    e = gts_qedge_onext (e);
+  } while (e != start);
+
+  gts_qemesh_edge_swap (m, start);                /* topology change */
+  gts_qemesh_update_surface (m, surface, &err);   /* write back */
+  gts_qemesh_destroy (m);
+
+What the mesh contains
+----------------------
+
+  * one GtsQuadEdge (four directed GtsQEdge records) per GtsEdge;
+  * GtsQEdge->data of a primal record is the origin GtsVertex *;
+  * GtsQEdge->data of a dual record is a GtsQFace *: the face to the
+    left of the primal edge it is the "InvRot" of;
+  * one GtsQFace per GtsFace, pointing back at it via ->face, plus one
+    hole GtsQFace (flag GTS_QFACE_HOLE, ->face == NULL) per boundary
+    loop, so that every Lnext orbit exists;
+  * m->vertex_edge: GtsVertex * -> an outgoing GtsQEdge *.
+
+Orientation: a face is on the LEFT of its edges, in the order returned
+by gts_triangle_vertices().  Write-back preserves that order.
+
+Limits (all reported through the error string, never silently ignored)
+----------------------------------------------------------------------
+
+  * the surface must be a consistently oriented 2-manifold, with or
+    without boundary: an edge in more than two faces, two faces using an
+    edge in the same direction, or a vertex whose faces do not form one
+    fan make gts_qemesh_new_from_surface() fail;
+  * only triangles can be written back (the quad-edge structure itself
+    handles any polygon);
+  * the mesh does not own the GTS objects: do not destroy the surface
+    while the mesh is in use, and call gts_qemesh_update_surface() after
+    topology changes before using GTS functions on the surface.
+
+Adding features
+---------------
+
+Topology changes are built from gts_qedge_splice(), gts_qemesh_make_edge()
+and gts_qemesh_delete_edge(), which only rewire rings.  A feature must
+then repair the payloads those operators do not know about: Org of
+re-attached edges (GtsQEdge->data), face loops (gts_qface_set_loop()),
+GtsQFace->edge, and the m->vertex_edge entry of every vertex whose
+representative edge moved.  gts_qemesh_edge_swap() in src/qedge.c is a
+complete worked example; gts_qemesh_is_ok() checks the result and should
+be called after every new operation while developing.
+
+Crust and skeleton (src/crust.c)
+--------------------------------
+
+Implements C. Gold and J. Snoeyink, "A One-Step Crust and Skeleton
+Extraction Algorithm", Algorithmica 30:144-163 (2001), on top of the
+quad-edge mesh.  Input: a planar (z is ignored) Delaunay triangulation of
+sample points, e.g. one built with gts_delaunay_add_vertex().  Every
+Delaunay edge is assigned either to the crust (it joins neighbouring
+samples of a boundary curve) or to the skeleton (its dual Voronoi edge is
+part of the approximate medial axis).
+
+  GSList * crust, * skeleton;
+  gchar * err = NULL;
+
+  /* simplest form: GtsSurface in, GTS objects out */
+  if (!gts_surface_crust_skeleton (surface, GTS_CRUST_BOUNDARY_TEST,
+                                   &crust, &skeleton, &err))
+    g_warning ("%s", err);
+  /* crust: the GtsEdge of the surface that are crust edges;
+     skeleton: new GtsSegments between triangle circumcentres */
+  g_slist_foreach (skeleton, destroy_object, NULL);  /* gts_object_destroy */
+  g_slist_free (skeleton); g_slist_free (crust);
+
+  /* on the quad-edge mesh: every quad-edge gets GTS_QUADEDGE_CRUST or
+     GTS_QUADEDGE_SKELETON in its flags, as in the paper */
+  gts_qemesh_crust_skeleton (m, GTS_CRUST_BOUNDARY_TEST, &nc, &ns, &err);
+
+The test is the paper's local inequality, evaluated exactly
+(gts_crust_test(): floating-point filter, Shewchuk-style expansions when
+the filter cannot decide), so cocircular samples such as lattices are
+classified consistently; points exactly on the threshold are crust, as in
+the paper (">=").  The input is refused if it is not a Delaunay
+triangulation, because the test is meaningless otherwise.
+
+Where this goes beyond the paper
+  * Edges with a triangle on one side only (the convex hull, or the
+    border of a hole) are not covered by the paper.  The default rule,
+    GTS_CRUST_BOUNDARY_TEST, is the limit of its test when the missing
+    Voronoi vertex goes to infinity: such an edge is crust iff the angle
+    opposite to it is acute.  It assumes the outside of the edge is empty
+    of samples, i.e. a true convex hull; for a triangulation with other
+    boundaries use GTS_CRUST_BOUNDARY_CRUST or _SKELETON instead.
+  * The dual of a non-crust boundary edge is an unbounded Voronoi ray; it
+    is counted in the skeleton edge total but not returned as a segment.
+  * The classification flags describe the mesh as it was when classified;
+    they are not maintained by topology changes.
+  * Like GTS's own predicates, the exact arithmetic assumes IEEE double
+    arithmetic and no overflow or underflow: it multiplies up to four
+    coordinate differences, so non-zero differences between samples should
+    lie between roughly 1e-60 and 1e60 in magnitude.
+
+Terrain refinement with the skeleton (src/terrain.c)
+----------------------------------------------------
+
+Implements the use of the skeleton for terrain models described in
+
+  D. Thibault, C. Gold, "Terrain Reconstruction from Contours by Skeleton
+  Construction", GeoInformatica 4(4):349-373, 2000, and
+  K. Matuk, C. Gold, Z. Li, "Skeleton Based Contour Line Generalization", 2006.
+
+A TIN made from the points of contour lines has "flat" triangles, whose
+three vertices lie at the same elevation: they cannot represent a slope and
+occur at peaks, pits, ridges and valleys.  The circumcentre of every
+triangle is a vertex of the skeleton; an elevation is estimated for it and
+it is inserted in the triangulation.
+
+  GtsTerrainReport report;
+  gchar * err = NULL;
+
+  /* surface: Delaunay triangulation (counter-clockwise) of the contour
+     points, z = elevation.  It is refined in place. */
+  if (!gts_terrain_enrich_surface (surface, NULL, &report, &err))
+    g_warning ("%s", err);
+  printf ("%u flat triangles of the data, %u left\n",
+          report.nflat_before, report.nflat_data_after);
+
+Elevation of a skeleton point (circumcentre of a triangle):
+  MIDPOINT  vertices at different elevations: halfway between the lowest
+            and the highest (the point is on an intermediate contour);
+  BRANCH    flat triangle on a ridge or valley branch that reaches the main
+            skeleton: the elevation is proportional to the radius of the
+            circle, taken from the circle at the junction;
+  SUMMIT    flat triangle inside a closed contour (peak or pit): constant
+            slope, from the Voronoi vertices across the contour edges.
+Flat triangles are labelled RIDGE, VALLEY, PEAK or PIT from the sign of the
+estimated elevation relative to their contour.  Lower-level functions give
+access to each step: gts_terrain_skeleton_new() (the points, with radius,
+kind, feature, boundary residual), gts_terrain_skeleton_vertices() (new
+vertices, to insert yourself), gts_terrain_skeleton_slopes() (slope and
+direction of steepest descent at each contour segment) and
+gts_terrain_face_is_flat() / gts_terrain_flat_faces().
+
+How well it works (synthetic terrains with known elevations; the height of
+the TIN against the true height at random points; see test/qedge)
+  * rolling terrain (peaks, pits, ridges and valleys, complete contour set):
+    RMSE 1.99 -> 0.53, worst error 7.5 -> 3.9; 4.1 -> 0.95 inside the flat
+    triangles;  hill: 1.20 -> 0.76, worst 8.8 -> 2.4;  cones: summit exact.
+  * every flat triangle of the contour data whose circumcentre lies inside
+    the triangulation is removed; the ones that remain (84 of 1651 on the
+    rolling terrain, 313 of 541 on the hill) all have it outside, at the
+    border of the data, where there is nothing to insert into.
+  * ridge, valley, peak and pit labels agreed with the true terrain in all
+    the cases tested (e.g. 362 of 362 peaks, 282 of 282 pits).
+  * all contour segments remain edges of the refined triangulation.
+
+Things to know
+  * Input: a planar Delaunay triangulation, positively oriented, whose
+    boundary is convex (gts_delaunay_add_vertex() requires it); contours
+    must be sampled densely enough for the crust to be extracted.  Other
+    input is refused with a message.  Skeleton points outside the
+    triangulation are not inserted and are counted in the report.
+  * The estimates assume constant slope, as the paper does.  That is exact
+    for a cone but overshoots rounded summits.  Two safeguards:
+    - branch estimates are kept between their contour and the contour on
+      the far side of the junction (known from the data); the paper has no
+      such bound;
+    - summit estimates saturate smoothly at one contour interval above or
+      below their contour (clamp_summit, on by default; not in the paper).
+      A summit within one interval of the highest contour is what a
+      complete contour map implies; if contour levels are missing, switch
+      it off (measured: RMSE 1.14 instead of 1.47 on such data).
+  * The formula for branches is printed with its brackets lost in the text
+    this implementation was written from; it is read as
+    z = z_c + (R/R_ref)(z_ref - z_c), which gives z_c at the head of the
+    branch and the halfway elevation at the junction.  The paper uses one
+    reference vertex for a summit; the slopes of all of them are averaged.
+  * Circumcentres that coincide (cocircular samples) are merged before
+    insertion; otherwise they would make slivers.
+  * Not implemented: the generalization algorithms of the second paper
+    (stable vertices, average vertex, Bezier splines).  Its boundary
+    residual and smallest-visible-object threshold are available as an
+    option: min_residual, with GTS_TERRAIN_SVO_RESIDUAL (d).  For closed
+    curves the residual is taken along the shorter arc.
+  * Flat triangles made only of inserted points (a sliver along an
+    intermediate elevation) are not the problem addressed, and remain;
+    report.nflat_data_after counts what matters.
+
+Tests
+-----
+
+  (see README.cmake to build and run them with CMake)
+
+  ./configure && make          # library
+  make -C test/qedge check     # qetest: quad-edge layer (4000+ checks)
+                               # crusttest: crust and skeleton (700+ checks)
+                               # terraintest: terrain refinement (250+ checks)

@@ -31,6 +31,7 @@ libgts_la_SOURCES = \
 	bbtree.c \
 	misc.c \
 	gts.h \
+	qegts.h \
 	gts-private.h \
 	predicates.c \
 	predicates.h \
@@ -57,10 +58,13 @@ libgts_la_SOURCES = \
 	pgraph.c \
 	partition.c \
 	curvature.c \
-	tribox3.c
+	tribox3.c \
+	qedge.c \
+	crust.c \
+	terrain.c
 
 include_HEADERS = \
-	gts.h gtsconfig.h
+	gts.h gtsconfig.h qegts.h
 
 predicates.o: predicates.c predicates_init.h predicates.h
 	$(COMPILE) -c $(srcdir)/predicates.c

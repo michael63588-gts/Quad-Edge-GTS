@@ -1,4 +1,4 @@
-/* config.h for the GTS programs (examples, tests) built with Open Watcom.
+/* config.h for the qegts programs (examples, tests) built with Open Watcom.
  *
  * The programs do not have src\ on their include path (they get gts.h from
  * src\ow\include, see GTS_INC in watcom\watcom.mif), so this is the only
