@@ -50,6 +50,7 @@ TOOLS = \
 	.\..\tools\gts2xyz.exe	\
 	.\..\tools\gtscheck.exe	\
 	.\..\tools\gtscompare.exe	\
+	.\..\tools\landxml2gts.exe	\
 	.\..\tools\stl2gts.exe	
 
 

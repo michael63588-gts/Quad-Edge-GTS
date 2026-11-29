@@ -37,7 +37,7 @@ build_triplet = @build@
 host_triplet = @host@
 bin_PROGRAMS = gts2oogl$(EXEEXT) gtscompare$(EXEEXT) gtscheck$(EXEEXT) \
 	stl2gts$(EXEEXT) gts2dxf$(EXEEXT) gts2stl$(EXEEXT) \
-	gts2xyz$(EXEEXT)
+	gts2xyz$(EXEEXT) landxml2gts$(EXEEXT)
 subdir = tools
 DIST_COMMON = $(srcdir)/Makefile.am $(srcdir)/Makefile.in
 ACLOCAL_M4 = $(top_srcdir)/aclocal.m4
@@ -75,6 +75,10 @@ gtscompare_SOURCES = gtscompare.c
 gtscompare_OBJECTS = gtscompare.$(OBJEXT)
 gtscompare_LDADD = $(LDADD)
 gtscompare_DEPENDENCIES = $(top_builddir)/src/libgts.la
+landxml2gts_SOURCES = landxml2gts.c
+landxml2gts_OBJECTS = landxml2gts.$(OBJEXT)
+landxml2gts_LDADD = $(LDADD)
+landxml2gts_DEPENDENCIES = $(top_builddir)/src/libgts.la
 stl2gts_SOURCES = stl2gts.c
 stl2gts_OBJECTS = stl2gts.$(OBJEXT)
 stl2gts_LDADD = $(LDADD)
@@ -115,9 +119,9 @@ LINK = $(LIBTOOL) --tag=CC $(AM_LIBTOOLFLAGS) $(LIBTOOLFLAGS) \
 	--mode=link $(CCLD) $(AM_CFLAGS) $(CFLAGS) $(AM_LDFLAGS) \
 	$(LDFLAGS) -o $@
 SOURCES = gts2dxf.c gts2oogl.c gts2stl.c gts2xyz.c gtscheck.c \
-	gtscompare.c stl2gts.c
+	gtscompare.c landxml2gts.c stl2gts.c
 DIST_SOURCES = gts2dxf.c gts2oogl.c gts2stl.c gts2xyz.c gtscheck.c \
-	gtscompare.c stl2gts.c
+	gtscompare.c landxml2gts.c stl2gts.c
 ETAGS = etags
 CTAGS = ctags
 DISTFILES = $(DIST_COMMON) $(DIST_SOURCES) $(TEXINFOS) $(EXTRA_DIST)
@@ -359,6 +363,9 @@ gtscheck$(EXEEXT): $(gtscheck_OBJECTS) $(gtscheck_DEPENDENCIES)
 gtscompare$(EXEEXT): $(gtscompare_OBJECTS) $(gtscompare_DEPENDENCIES) 
 	@rm -f gtscompare$(EXEEXT)
 	$(LINK) $(gtscompare_OBJECTS) $(gtscompare_LDADD) $(LIBS)
+landxml2gts$(EXEEXT): $(landxml2gts_OBJECTS) $(landxml2gts_DEPENDENCIES) 
+	@rm -f landxml2gts$(EXEEXT)
+	$(LINK) $(landxml2gts_OBJECTS) $(landxml2gts_LDADD) $(LIBS)
 stl2gts$(EXEEXT): $(stl2gts_OBJECTS) $(stl2gts_DEPENDENCIES) 
 	@rm -f stl2gts$(EXEEXT)
 	$(LINK) $(stl2gts_OBJECTS) $(stl2gts_LDADD) $(LIBS)
@@ -409,6 +416,7 @@ distclean-compile:
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gts2xyz.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gtscheck.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/gtscompare.Po@am__quote@
+@AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/landxml2gts.Po@am__quote@
 @AMDEP_TRUE@@am__include@ @am__quote@./$(DEPDIR)/stl2gts.Po@am__quote@
 
 .c.o:

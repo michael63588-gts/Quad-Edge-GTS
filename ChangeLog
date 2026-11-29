@@ -1,3 +1,26 @@
+2026-11-29  landxml2gts tool
+
+	* tools/landxml2gts.c: new tool. Reads a LandXML 1.x/2.0 file (or
+	standard input) and writes each TIN surface to its own GTS file named
+	after the surface ("Existing Ground" -> Existing_Ground.gts; unsafe
+	characters replaced, duplicate names numbered). x = Easting,
+	y = Northing, z = Elevation; only the points used by a face are
+	written, in file order; faces are turned to face up (-k keeps the
+	LandXML order); invisible faces are left out (-i keeps them). The
+	output depends only on the input. Plain C89 with its own streaming XML
+	reader: it calls neither GLib nor libgts.
+
+	* tools/Makefile.am, tools/Makefile.in (by hand), tools/makefile.wat,
+	MSVC/maketools.mvc, CMakeLists.txt: build landxml2gts.
+	* tools/makefile.wat: header comment said examples instead of tools.
+	* doc/manpages/landxml2gts.1, doc/manpages/Makefile.am,
+	doc/manpages/Makefile.in (by hand), debian/libgts-snapshot.install:
+	man page, installed with the program.
+	* test/landxml/: sample.xml, the expected GTS files and
+	run_test.cmake, registered with CTest as the test "landxml2gts"
+	(output compared with expected/, then read back by gtscheck).
+	* README.md, README.cmake, README.watcom: landxml2gts.
+
 2026-11-27  qegts.h
 
 	* src/qegts.h: new header with the quad-edge, crust/skeleton and

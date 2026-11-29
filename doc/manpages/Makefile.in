@@ -219,6 +219,7 @@ dist_man_MANS = \
 	gts-config.1 \
 	gtstemplate.1 \
 	happrox.1 \
+	landxml2gts.1 \
 	stl2gts.1 \
 	transform.1
 

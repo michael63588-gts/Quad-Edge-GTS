@@ -1,0 +1,85 @@
+.TH landxml2gts 1 "November 29, 2026" "" "GNU Triangulated Surface utils"
+
+.SH NAME
+landxml2gts \- write the TIN surfaces of a LandXML file as GTS files.
+
+.SH SYNOPSIS
+.B landxml2gts
+.RI [\| OPTIONS \|]\ [\| input.xml \|]
+
+.SH DESCRIPTION
+.B landxml2gts
+reads a LandXML 1.x or 2.0 file (standard input if no file is given) and
+writes every TIN surface (the
+.I Pnts
+and
+.I Faces
+of
+.IR Surfaces/Surface/Definition )
+to its own GTS file. Everything else in the file is ignored.
+.PP
+Each file is named after the
+.I name
+attribute of the surface, with a
+.B .gts
+extension: "Existing Ground" gives Existing_Ground.gts. Spaces,
+punctuation, characters not allowed in file names and non-ASCII
+characters become "_". A surface without a name is called surfaceN, N
+being its position in the file. A name used twice (letter case aside) gets
+_2, _3, ... added. A surface without faces is not written, with a warning.
+.PP
+The coordinates are written as x = Easting, y = Northing, z = Elevation
+(LandXML gives Northing first). Only the points used by a face are
+written, in the order of the LandXML file. By default every face is turned
+to face up (normal towards +z, counter-clockwise seen from above), so that
+the orientation of the surface does not depend on the program that wrote
+the LandXML file. Faces marked invisible (i="1", usually holes or the area
+outside the boundary) are left out.
+.PP
+The output depends only on the input: the same file always gives the same
+GTS files.
+
+.SH OPTIONS
+These programs follow the usual GNU command line syntax, with long
+options starting with two dashes (`-').
+A summary of options is included below.
+.TP
+.BR \-o\ \fIPREFIX\fR ,\  \-\-prefix=\fIPREFIX\fR
+Put PREFIX before every file name, for example out/ (a directory, which
+must exist) or job1_.
+.TP
+.BR \-i ,\  \-\-invisible
+Keep the invisible faces.
+.TP
+.BR \-k ,\  \-\-keep\-order
+Keep the vertex order of the LandXML faces instead of turning every face
+to face up.
+.TP
+.BR \-v ,\  \-\-verbose
+Print the header of the LandXML file (project, units, coordinate system)
+and statistics about each surface.
+.TP
+.BR \-h ,\  \-\-help
+Display the help and exit.
+
+.SH EXIT STATUS
+0 if the file was read and every surface with faces was written; 1 if the
+file is not well-formed XML, contains no surface, or a GTS file could not
+be written.
+
+.SH EXAMPLES
+.TP
+landxml2gts \-v job.xml
+Writes one GTS file per surface of job.xml in the current directory.
+.TP
+landxml2gts \-o out/job1_ < job.xml
+Writes out/job1_<name>.gts for each surface.
+
+.SH SEE ALSO
+.BR gtscheck (1),
+.BR gts2stl (1),
+.BR gts2dxf (1)
+
+.SH AUTHOR
+landxml2gts is part of qegts, a fork of GTS with quad-edge, crust/skeleton
+and terrain-refinement extensions.

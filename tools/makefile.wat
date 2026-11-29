@@ -1,13 +1,13 @@
 # makefile.wat -- Open Watcom v2 wmake makefile for the qegts tools programs
 #
-#   cd examples
+#   cd tools
 #   wmake -f makefile.wat           build the programs into tools\ow
-#   wmake -f makefile.wat clean     remove examples\ow
+#   wmake -f makefile.wat clean     remove tools\ow
 #
 # Build the library first (src\makefile.wat, or the top-level makefile.wat).
-# The programs of Makefile.am, plus contours and terrainrefine; set.c is built
-# as gtsset.exe ("set" is a command of cmd.exe). happrox needs libnetpbm and
-# is not built. getopt comes from MSVC\GETOPT.C and MSVC\GETOPTL.C.
+# The programs of Makefile.am (bin_PROGRAMS); gtstemplate is a shell script
+# and is not built. getopt comes from MSVC\GETOPT.C and MSVC\GETOPTL.C.
+# landxml2gts uses neither GLib nor gts.lib, but is linked like the others.
 # Options (GLIB_PREFIX=..., DEBUG=1): see README.watcom.
 
 OW_TOP = ..
@@ -32,7 +32,7 @@ PROG_DEPS = $(PROG_OBJS) $(GTS_LIB)
 
 PROGRAMS = &
 	gts2dxf.exe gts2oogl.exe gts2stl.exe gts2xyz.exe &
-	gtscheck.exe gtscompare.exe stl2gts.exe
+	gtscheck.exe gtscompare.exe landxml2gts.exe stl2gts.exe
 
 
 all: $(PROGRAMS) .SYMBOLIC
@@ -47,6 +47,7 @@ gts2stl.exe: gts2stl.obj $(PROG_DEPS)
 gts2xyz.exe: gts2xyz.obj $(PROG_DEPS)
 gtscheck.exe: gtscheck.obj $(PROG_DEPS)
 gtscompare.exe: gtscompare.obj $(PROG_DEPS)
+landxml2gts.exe: landxml2gts.obj $(PROG_DEPS)
 stl2gts.exe: stl2gts.obj $(PROG_DEPS)
 
 
