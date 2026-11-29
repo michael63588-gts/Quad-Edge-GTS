@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Test input of landxml2gts (see test/landxml/README).
+     Coordinates are LandXML order: Northing Easting Elevation. -->
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2"
+         date="2026-11-29" time="12:00:00">
+  <Units>
+    <Metric areaUnit="squareMeter" linearUnit="meter" volumeUnit="cubicMeter"
+            angularUnit="decimal degrees" directionUnit="decimal degrees"/>
+  </Units>
+  <CoordinateSystem name="GDA94 / MGA zone 56" epsgCode="28356"/>
+  <Project name="landxml2gts &amp; test"/>
+  <Application name="hand written" version="1"/>
+
+  <!-- ignored by landxml2gts -->
+  <CgPoints>
+    <CgPoint name="CP1">6250000 300000 10</CgPoint>
+  </CgPoints>
+
+  <Surfaces>
+    <!-- 3 x 3 grid, 10 m spacing. Faces are given clockwise and
+         counter-clockwise (in plan), one is invisible, point 99 is used by
+         no face. -->
+    <Surface name="Existing Ground">
+      <Definition surfType="TIN">
+        <Pnts>
+          <P id="1">6250000 300000 10.0</P>
+          <P id="2">6250000 300010 10.5</P>
+          <P id="3">6250000 300020 11.0</P>
+          <P id="4">6250010 300000 10.2</P>
+          <P id="5">6250010 300010 10.9</P>
+          <P id="6">6250010 300020 11.4</P>
+          <P id="7">6250020 300000 10.4</P>
+          <P id="8">6250020 300010 11.2</P>
+          <P id="9">6250020 300020 12.125</P>
+          <P id="99">6250500 300500 99</P>
+        </Pnts>
+        <Faces>
+          <F>1 2 5</F>
+          <F>1 4 5</F>
+          <F>2 3 6</F>
+          <F>2 6 5</F>
+          <F>4 5 8</F>
+          <F>4 8 7</F>
+          <F>5 6 9</F>
+          <F i="1">5 8 9</F>
+        </Faces>
+      </Definition>
+    </Surface>
+
+    <Surface name="Design: Stage 1/2">
+      <Definition surfType="TIN">
+        <Pnts>
+          <P id="10">6250000 300000 9</P>
+          <P id="20">6250000 300010 9</P>
+          <P id="30">6250010 300010 9.5</P>
+          <P id="40">6250010 300000 9.5</P>
+        </Pnts>
+        <Faces>
+          <F>10 30 20</F>
+          <F>10 40 30</F>
+        </Faces>
+      </Definition>
+    </Surface>
+
+    <!-- same name as the first surface, but for the case -->
+    <Surface name="existing ground">
+      <Definition surfType="TIN">
+        <Pnts>
+          <P id="1">0 0 1</P>
+          <P id="2">0 1 1</P>
+          <P id="3">1 1 1</P>
+        </Pnts>
+        <Faces>
+          <F>1 2 3</F>
+        </Faces>
+      </Definition>
+    </Surface>
+
+    <!-- no faces: not written, with a warning -->
+    <Surface name="Points Only">
+      <Definition surfType="TIN">
+        <Pnts>
+          <P id="1">0 0 1</P>
+        </Pnts>
+      </Definition>
+    </Surface>
+  </Surfaces>
+
+  <!-- ignored by landxml2gts -->
+  <Alignments>
+    <Alignment name="MC01" length="10" staStart="0">
+      <CoordGeom>
+        <Line><Start>6250000 300000</Start><End>6250010 300000</End></Line>
+      </CoordGeom>
+    </Alignment>
+  </Alignments>
+</LandXML>

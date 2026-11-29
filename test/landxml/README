@@ -1,0 +1,34 @@
+Test of tools/landxml2gts
+=========================
+
+  sample.xml        LandXML input: four surfaces, plus CgPoints and an
+                    alignment that landxml2gts must ignore
+  expected/*.gts    what "landxml2gts sample.xml" must write
+  run_test.cmake    the CTest driver (CMakeLists.txt, test "landxml2gts")
+
+sample.xml exercises:
+
+  - faces given clockwise and counter-clockwise in plan: all are written
+    facing up, so gtscheck finds no incompatible faces;
+  - an invisible face (i="1"), left out;
+  - a point used by no face (id 99), not written;
+  - non-consecutive point ids, renumbered from 1;
+  - "Design: Stage 1/2" -> Design_Stage_1_2.gts (characters replaced);
+  - "existing ground" after "Existing Ground" -> existing_ground_2.gts
+    (names compared without case);
+  - "Points Only", a surface without faces: not written, with a warning;
+  - LandXML order "Northing Easting Elevation" written as x = Easting,
+    y = Northing, z = Elevation.
+
+Run it with CMake:
+
+  ctest --test-dir build -R landxml2gts --output-on-failure
+
+or by hand, from this directory:
+
+  landxml2gts -o /tmp/ sample.xml
+  diff /tmp/Existing_Ground.gts expected/Existing_Ground.gts   (and so on)
+  gtscheck -v < /tmp/Existing_Ground.gts
+
+If the output is changed on purpose, regenerate expected/ with
+"landxml2gts -o expected/ sample.xml" and check the new files with gtscheck.

@@ -25,7 +25,8 @@ What is built
 -------------
 
   libgts                  the library (shared by default; static on Windows)
-  gtscheck, gts2stl, ...  the seven tools of tools/         (GTS_BUILD_TOOLS=ON)
+  gtscheck, gts2stl, ...  the eight tools of tools/, landxml2gts included
+                                                            (GTS_BUILD_TOOLS=ON)
   transform, delaunay...  the programs of examples/       (GTS_BUILD_EXAMPLES=OFF)
   qetest                  quad-edge layer: primitives, conversion from a surface,
                           validation, edge swap                 (GTS_BUILD_TESTS=ON)
@@ -33,9 +34,11 @@ What is built
   terraintest             terrain refinement with the skeleton, against analytic
                           terrains with known elevations
 
-The three test programs are registered with CTest:
+The three test programs are registered with CTest, and, when the tools are
+built, a landxml2gts test (test/landxml/run_test.cmake: test/landxml/sample.xml
+must give the files of test/landxml/expected, which gtscheck must accept):
 
-  ctest --test-dir build                  run all three
+  ctest --test-dir build                  run all of them
   ctest --test-dir build -R terraintest -V   one of them, with its output
 
 or run them directly (they need no arguments, except qetest, which reads the
@@ -52,6 +55,7 @@ Options (-DNAME=value)
   GTS_BUILD_TOOLS=ON            build the command line tools
   GTS_BUILD_EXAMPLES=OFF        build the example programs (happrox needs libnetpbm)
   GTS_BUILD_TESTS=ON            build and register the three test programs
+                                (and the landxml2gts test, with the tools)
   GTS_INSTALL=ON                generate the install rules
   GTS_ENABLE_SANITIZERS=OFF     AddressSanitizer + UBSan (GCC or Clang)
   GTS_QUIET_WARNINGS=ON         silence glib's deprecation warnings (the old

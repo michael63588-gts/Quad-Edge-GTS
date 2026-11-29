@@ -58,7 +58,7 @@ else()
 endif()
 
 option(BUILD_SHARED_LIBS "Build libgts as a shared library" ${_gts_shared_default})
-option(GTS_BUILD_TOOLS "Build the command line tools (gtscheck, gts2stl, ...)" ON)
+option(GTS_BUILD_TOOLS "Build the command line tools (gtscheck, gts2stl, landxml2gts, ...)" ON)
 option(GTS_BUILD_EXAMPLES "Build the example programs" OFF)
 option(GTS_BUILD_TESTS "Build the quad-edge, crust and terrain test programs" ON)
 option(GTS_INSTALL "Generate the install rules" ON)
@@ -224,7 +224,8 @@ endfunction()
 include(GNUInstallDirs)
 
 # tools/Makefile.am: bin_PROGRAMS
-set(GTS_TOOLS gts2oogl gtscompare gtscheck stl2gts gts2dxf gts2stl gts2xyz)
+set(GTS_TOOLS gts2oogl gtscompare gtscheck stl2gts gts2dxf gts2stl gts2xyz
+  landxml2gts)
 
 # examples/Makefile.am: bin_PROGRAMS (installed) and noinst_PROGRAMS
 set(GTS_EXAMPLES_INSTALLED transform delaunay)
@@ -284,6 +285,20 @@ if(GTS_BUILD_TESTS)
            COMMAND terraintest
            WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/test/qedge")
   set_tests_properties(qetest crusttest terraintest PROPERTIES TIMEOUT 900)
+
+  # landxml2gts: test/landxml/sample.xml against the files in expected/,
+  # each also read back by gtscheck
+  if(GTS_BUILD_TOOLS)
+    add_test(NAME landxml2gts
+             COMMAND ${CMAKE_COMMAND}
+                     "-DPROGRAM=$<TARGET_FILE:landxml2gts>"
+                     "-DGTSCHECK=$<TARGET_FILE:gtscheck>"
+                     "-DINPUT=${CMAKE_CURRENT_SOURCE_DIR}/test/landxml/sample.xml"
+                     "-DEXPECTED=${CMAKE_CURRENT_SOURCE_DIR}/test/landxml/expected"
+                     "-DOUTPUT=${CMAKE_CURRENT_BINARY_DIR}/test/landxml"
+                     -P "${CMAKE_CURRENT_SOURCE_DIR}/test/landxml/run_test.cmake")
+    set_tests_properties(landxml2gts PROPERTIES TIMEOUT 60)
+  endif()
 endif()
 
 # ---------------------------------------------------------------------------
