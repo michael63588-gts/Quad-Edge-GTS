@@ -1,9 +1,14 @@
 ## Makefile for building the GTS test programs with Microsoft C
-## Use: nmake -f makefile.msc check
+## Use: nmake -f maketests32.msc check
 
 ################################################################
 
 # Nothing much configurable below
+
+# Change this to wherever you want to install the DLLs. This directory
+# should be in your PATH.
+BIN = C:\bin64
+
 
 # No general LDFLAGS needed
 LDFLAGS = /link
@@ -19,7 +24,7 @@ CC = cl -fp:precise -W3 -MD -nologo
 LDFLAGS = /link
 
 
-GTS_VER = 0.7.6
+GTS_VER = 0.7.6.64
 
 GLIB_PREFIX = C:\dev\glib-dev_2.26.1-1_win64
 GLIB_VERSION = 2.0
@@ -32,15 +37,15 @@ CFLAGSG = /I. -DHAVE_CONFIG_H /nologo /O2 /W3 /MD \
 LIBS = "$(GLIB_PREFIX)\lib\glib-$(GLIB_VERSION).lib"\
        "$(GLIB_PREFIX)\lib\gobject-$(GLIB_VERSION).lib"\
 	   "$(GLIB_PREFIX)\lib\gio-$(GLIB_VERSION).lib"\
-       "C:\bin\GTS-$(GTS_VER).lib"
+       "$(BIN)\GTS-$(GTS_VER).lib"
 
 
 
 
 
 
-CFLAGS = -I. -I C:/bin -DHAVE_CONFIG_H -DHAVE_GETOPT_H -DHAVE_GETOPT_LONG -DNATIVE_WIN32 -fp:precise -W3 -MD -nologo
-#CFLAGS = -I. -DHAVE_CONFIG_H -DHAVE_GETOPT_H -DHAVE_GETOPT_LONG -DNATIVE_WIN32 -G5 -GF -Ox -W3 -MD -nologo
+CFLAGS = -I. -I $(BIN) -DHAVE_CONFIG_H -DHAVE_GETOPT_H -DHAVE_GETOPT_LONG -DNATIVE_WIN32 -fp:precise -W3 -MD -nologo
+
 
 
 TESTS = \
@@ -73,7 +78,7 @@ config.h:
 .c.exe :
 	$(CC) $(CFLAGS) -c $<
 	$(CC) $(CFLAGS) -Fe$@ $<  $(LIBS) $(LDFLAGS) /subsystem:console
-#	$(CC) $(CFLAGS) -Fe$@ $<  glib-1.3.lib gts-0.7.lib $(LDFLAGS) /subsystem:console
+
 
 clean:
 	del *.obj

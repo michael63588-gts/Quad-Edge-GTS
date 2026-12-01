@@ -846,6 +846,20 @@ void gts_delaunay_remove_vertex (GtsSurface * surface, GtsVertex * v)
 					       next, surface, left, right));\
                                     }
 
+/* A constraint that runs through an existing vertex is split there: the
+ * walk stops at that vertex (split_at), or, when the constraint starts
+ * along an existing edge, does not start (along_edge); the remainder is
+ * inserted as a new constraint by gts_delaunay_add_constraint(). */
+static GtsVertex * split_at = NULL;
+static GtsEdge * along_edge = NULL;
+
+static void segment_set_end (GtsSegment * s, GtsVertex * v)
+{
+  s->v2->segments = g_slist_remove (s->v2->segments, s);
+  s->v2 = v;
+  v->segments = g_slist_prepend (v->segments, s);
+}
+
 static void remove_triangles (GtsEdge * e, GtsSurface * s)
 {
   GSList * i = e->triangles;
@@ -868,7 +882,6 @@ remove_intersected_edge (GtsSegment * s,
 {
   GtsVertex * v1, * v2, * v3;
   GtsEdge * e1, * e2;
-  gdouble o1, o2;
   GtsFace * next;
   GSList * constraint = NULL;
 
@@ -877,27 +890,27 @@ remove_intersected_edge (GtsSegment * s,
 
   gts_triangle_vertices_edges (GTS_TRIANGLE (f), e, 
 			       &v1, &v2, &v3, &e, &e1, &e2);
-  
-  o1 = gts_point_orientation (GTS_POINT (v2), GTS_POINT (v3), 
-			      GTS_POINT (s->v2));
-  o2 = gts_point_orientation (GTS_POINT (v3), GTS_POINT (v1), 
-			      GTS_POINT (s->v2));
 
-  if (o1 == 0.) {
-    g_assert (o2 == 0.);
+  /* Reached the end of the constraint? This used to be tested with
+   * gts_point_orientation (v2, v3, s->v2) == 0., which is also true when
+   * s->v2 lies further on along the line through v2 and v3 (collinear
+   * points, common in gridded or surveyed data), and then failed
+   * g_assert (o2 == 0.). Compare the vertex instead. */
+  if (v3 == s->v2 ||
+      gts_point_orientation (GTS_POINT (s->v1), GTS_POINT (s->v2),
+			     GTS_POINT (v3)) == 0.) {
+    /* the end of the constraint, or a vertex on it: stop here */
+    if (v3 != s->v2)
+      split_at = v3;
     remove_triangles (e, surface);
     if (!constraint && !e->triangles)
       gts_object_destroy (GTS_OBJECT (e));
     *left = g_slist_prepend (*left, e2);
     *right = g_slist_prepend (*right, e1);
   }
-  else if (o1 > 0.) {
-    g_assert (o2 <= 0.);
-    NEXT_CUT (e2, e1, right)
-  }
-  else if (o2 >= 0.)
-    NEXT_CUT (e1, e2, left)
   else {
+    /* the constraint leaves the triangle through the edge on the far
+       side of v3 */
     gdouble o3 = gts_point_orientation (GTS_POINT (s->v1), GTS_POINT (s->v2),
 					GTS_POINT (v3));
     if (o3 > 0.)
@@ -939,10 +952,26 @@ remove_intersected_vertex (GtsSegment * s,
       else
 	g_assert (v == v1);
 
-      if ((o1 = gts_point_orientation (GTS_POINT (v), GTS_POINT (v2),
-				       GTS_POINT (s->v2))) >= 0. &&
-	  (o2 = gts_point_orientation (GTS_POINT (v3), GTS_POINT (v),
-				       GTS_POINT (s->v2))) >= 0.) {
+      o1 = gts_point_orientation (GTS_POINT (v), GTS_POINT (v2),
+				  GTS_POINT (s->v2));
+      o2 = gts_point_orientation (GTS_POINT (v3), GTS_POINT (v),
+				  GTS_POINT (s->v2));
+      if (o1 == 0. || o2 == 0.) {
+	/* the constraint runs along edge v-v2 (or v-v3), if that vertex is
+	   on the same side of v as s->v2 */
+	GtsVertex * w = o1 == 0. ? v2 : v3;
+	GtsPoint * pv = GTS_POINT (v), * pw = GTS_POINT (w);
+	GtsPoint * pe = GTS_POINT (s->v2);
+	if ((pw->x - pv->x)*(pe->x - pv->x) + (pw->y - pv->y)*(pe->y - pv->y)
+	    > 0.) {
+	  along_edge = GTS_EDGE (gts_vertices_are_connected (v, w));
+	  g_assert (along_edge);
+	  *ref = NULL;
+	  g_slist_free (triangles);
+	  return NULL;
+	}
+      }
+      if (o1 >= 0. && o2 >= 0.) {
 	gdouble o3 = gts_point_orientation (GTS_POINT (v2), GTS_POINT (v3),
 					    GTS_POINT (s->v2));
 	GtsEdge * e = gts_triangle_edge_opposite (t, v);
@@ -989,76 +1018,65 @@ remove_intersected_vertex (GtsSegment * s,
 GSList * gts_delaunay_add_constraint (GtsSurface * surface,
 				      GtsConstraint * c)
 {
-  GSList * constraints;
-  GtsVertex * v1, * v2;
-  GSList * left = NULL, * right = NULL;
-  GtsFace * ref = NULL;
+  GSList * constraints = NULL;
 
   g_return_val_if_fail (surface != NULL, NULL);
   g_return_val_if_fail (c != NULL, NULL);
   g_return_val_if_fail (GTS_IS_CONSTRAINT (c), NULL);
-  
-  v1 = GTS_SEGMENT (c)->v1;
-  v2 = GTS_SEGMENT (c)->v2;
-  
-  gts_allow_floating_edges = TRUE;
-  constraints = remove_intersected_vertex (GTS_SEGMENT (c), v1, surface,
-					   &left, &right, &ref);
-  gts_allow_floating_edges = FALSE;
-#if 1
-  triangulate_polygon (g_slist_prepend (g_slist_reverse (right), c), 
-		       surface, ref);
-  triangulate_polygon (g_slist_prepend (left, c), 
-		       surface, ref);
-#else
-  right = g_slist_prepend (g_slist_reverse (right), c);
-  left = g_slist_prepend (left, c);
-  {
-    FILE * fp0 = fopen ("hole", "wt");
-    FILE * fp1 = fopen ("right", "wt");
-    FILE * fp2 = fopen ("left", "wt");
-    GSList * i = left;
 
-    gts_surface_write (surface, fp0);
-    fclose (fp0);
- 
-    fprintf (fp2, "LIST {\n");
-    while (i) {
-      GtsSegment * s = i->data;
-      fprintf (fp2, 
-	       "# %p: %p->%p\n"
-	       "VECT 1 2 0 2 0 %g %g 0 %g %g 0\n",
-	       s, s->v1, s->v2,
-	       GTS_POINT (s->v1)->x, GTS_POINT (s->v1)->y,
-	       GTS_POINT (s->v2)->x, GTS_POINT (s->v2)->y);
-      i = i->next;
-    }
-    fprintf (fp2, "}\n");
-    fprintf (fp1, "LIST {\n");
-    i = right;
-    while (i) {
-      GtsSegment * s = i->data;
-      fprintf (fp1, 
-	       "# %p: %p->%p\n"
-	       "VECT 1 2 0 2 0 %g %g 0 %g %g 0\n",
-	       s, s->v1, s->v2,
-	       GTS_POINT (s->v1)->x, GTS_POINT (s->v1)->y,
-	       GTS_POINT (s->v2)->x, GTS_POINT (s->v2)->y);
-      i = i->next;
-    }
-    fprintf (fp1, "}\n");
-    fclose (fp1);
-    fclose (fp2);
-  }
-  triangulate_polygon (right, surface);
-  triangulate_polygon (left, surface);
-#endif
-  if (ref && !ref->surfaces) {
+  /* A constraint that runs through existing vertices is inserted piece by
+   * piece: @c becomes the first piece, the others are new constraints of
+   * the same class and direction. */
+  for (;;) {
+    GtsVertex * v1 = GTS_SEGMENT (c)->v1, * v2 = GTS_SEGMENT (c)->v2, * w;
+    GSList * left = NULL, * right = NULL;
+    GtsFace * ref = NULL;
+
+    split_at = NULL;
+    along_edge = NULL;
     gts_allow_floating_edges = TRUE;
-    gts_object_destroy (GTS_OBJECT (ref));
+    constraints = g_slist_concat (constraints,
+      remove_intersected_vertex (GTS_SEGMENT (c), v1, surface,
+				 &left, &right, &ref));
     gts_allow_floating_edges = FALSE;
+
+    if (along_edge) {
+      /* @c starts along an existing edge v1-w: @c takes its place */
+      GtsEdge * e = along_edge;
+
+      along_edge = NULL;
+      w = GTS_SEGMENT (e)->v1 == v1 ? GTS_SEGMENT (e)->v2 : GTS_SEGMENT (e)->v1;
+      if (w != v2)
+	segment_set_end (GTS_SEGMENT (c), w);
+      gts_allow_floating_edges = TRUE;
+      gts_edge_replace (e, GTS_EDGE (c));
+      if (GTS_IS_CONSTRAINT (e))
+	constraints = g_slist_prepend (constraints, e);
+      else
+	gts_object_destroy (GTS_OBJECT (e));
+      gts_allow_floating_edges = FALSE;
+    }
+    else {
+      /* @c ends at v2, or at the vertex split_at lying on it */
+      w = split_at != NULL ? split_at : v2;
+      split_at = NULL;
+      if (w != v2)
+	segment_set_end (GTS_SEGMENT (c), w);
+      triangulate_polygon (g_slist_prepend (g_slist_reverse (right), c), 
+			   surface, ref);
+      triangulate_polygon (g_slist_prepend (left, c), 
+			   surface, ref);
+      if (ref && !ref->surfaces) {
+	gts_allow_floating_edges = TRUE;
+	gts_object_destroy (GTS_OBJECT (ref));
+	gts_allow_floating_edges = FALSE;
+      }
+    }
+    if (w == v2)
+      return constraints;
+    c = GTS_CONSTRAINT (gts_edge_new (GTS_EDGE_CLASS (GTS_OBJECT (c)->klass),
+				      w, v2));
   }
-  return constraints;
 }
 
 static void delaunay_check (GtsTriangle * t, gpointer * data)

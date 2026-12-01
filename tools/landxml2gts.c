@@ -21,9 +21,11 @@
  * landxml2gts reads a LandXML 1.x/2.0 file and writes every TIN surface
  * (Surfaces/Surface/Definition with Pnts/P and Faces/F) to its own GTS
  * file, named after the surface: "Existing Ground" -> Existing_Ground.gts.
+ * Breaklines of a surface (SourceData/Breaklines/Breakline) become
+ * constraint edges, marked the way gtsedit (Visual Mesh Edit) marks them.
  *
- * Everything else in the file (CgPoints, alignments, profiles, parcels...)
- * is read past and ignored.
+ * Everything else in the file (CgPoints, alignments, profiles, parcels,
+ * boundaries...) is read past and ignored.
  *
  * GTS files written
  * -----------------
@@ -31,6 +33,33 @@
  *   x y z        nVertices lines, x = Easting, y = Northing, z = Elevation
  *   v1 v2        nEdges lines, 1-based vertex numbers
  *   e1 e2 e3     nFaces lines, 1-based edge numbers
+ *
+ * Breaklines
+ * ----------
+ * Each breakline (PntList3D or PntList2D, "Northing Easting [Elevation]")
+ * is matched to the TIN: every breakline point is matched to the TIN point
+ * at the same Northing/Easting (within -e TOL, default 0.001), and every
+ * breakline segment to the TIN edge joining those points, or to the chain
+ * of TIN edges through TIN points lying on the segment. Those edges are
+ * written as constraints, in the direction of the breakline:
+ *
+ *   v1 v2 C:Pad_Ridge     (C:<breakline name>, or just C without a name)
+ *
+ * GTS has no constraint marker of its own: gts_surface_read() ignores
+ * the extra token (GtsEdge has no read method), so these files still load
+ * in every GTS program; gtsedit reads the marks back as constraints.
+ * brkType="proximity" breaklines only add points, so they make no
+ * constraints. A breakline point with no TIN point is added as a new
+ * vertex, and a segment that is not on TIN edges is written as an extra
+ * constraint edge outside the faces; both are reported, and gtsedit shows
+ * such constraints as "not in surface" until the surface is re-triangulated
+ * (Mesh > Rebuild constrained Delaunay). Breaklines that cross each other
+ * away from a shared point, and edges used by more than two faces, are
+ * reported too. -b ignores breaklines.
+ *
+ * A surface with breaklines but no faces is written as the input of the
+ * GTS 'delaunay' example: its points and breakline edges, no faces and no
+ * marks (every edge of such a file is a constraint).
  *
  * LandXML gives coordinates as "Northing Easting Elevation"; they are
  * swapped to x = Easting, y = Northing so that the surface is not mirrored.
@@ -758,6 +787,13 @@ typedef struct {
 } IdEnt;
 
 typedef struct {
+  char     tag[NAME_LEN];  /* breakline name made safe for a C:<tag> mark */
+  long     first, count;   /* its points in SurfBuf.bxyz */
+  int      proximity;      /* brkType="proximity": points only */
+  int      dim;            /* 2 (PntList2D) or 3 (PntList3D) */
+} Brk;
+
+typedef struct {
   double * xyz;         /* N, E, Z of each point, in file order */
   long     nv, capv;
   long *   tri;         /* 3 point indices (0-based) per face */
@@ -766,7 +802,20 @@ typedef struct {
   size_t   idcap, idcount;
   long     badRef, badId, dupId, degen, invis, flipped;
   int      oom;
+  double * bxyz;        /* breakline points, N E Z */
+  long     nbp, capbp;
+  Brk *    brk;
+  int      nbrk, capbrk;
+  int      inBrk;       /* inside a Breakline element */
+  long     brkOdd;      /* point lists not made of whole points */
 } SurfBuf;
+
+typedef struct {        /* what happened to the breaklines of a surface */
+  long   segs, marked, walked, extra, added, snapped, zdiff;
+  long   shared, crossings, nonManifold, proxPts, empty;
+  double zdiffMax;
+  int    crossSkipped;
+} BrkStats;
 
 static size_t hash_ul (unsigned long v)
 {
@@ -783,6 +832,10 @@ static void sb_reset (SurfBuf * s)
     memset (s->ids, 0, s->idcap * sizeof (IdEnt));
   s->badRef = s->badId = s->dupId = s->degen = s->invis = s->flipped = 0;
   s->oom = 0;
+  s->nbp = 0;
+  s->nbrk = 0;
+  s->inBrk = 0;
+  s->brkOdd = 0;
 }
 
 static void sb_free (SurfBuf * s)
@@ -790,6 +843,8 @@ static void sb_free (SurfBuf * s)
   free (s->xyz);
   free (s->tri);
   free (s->ids);
+  free (s->bxyz);
+  free (s->brk);
   memset (s, 0, sizeof (*s));
 }
 
@@ -934,88 +989,626 @@ static void sb_orient_up (SurfBuf * s)
   }
 }
 
-/* Writes the buffered surface as a GTS file. Returns 1 on success. */
-static int sb_write_gts (const SurfBuf * s, const char * path,
-                         long * nv_out, long * ne_out)
+/* ====================================================================
+ * Breaklines
+ * ==================================================================== */
+
+/* breakline name -> mark tag: letters, digits, '-', '_' and '.' are kept,
+ * anything else (spaces too: the mark is one token) becomes '_' */
+static void make_tag (const char * name, char * out)
 {
-  typedef struct { long a, b, idx1; } EdgeEnt;
+  size_t n = 0;
+  const unsigned char * p;
+  for (p = (const unsigned char *) (name ? name : "");
+       *p && n < NAME_LEN - 1; p++) {
+    int c = *p;
+    if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')
+          || (c >= '0' && c <= '9') || c == '-' || c == '.'))
+      c = '_';
+    if (c == '_' && (n == 0 || out[n - 1] == '_'))
+      continue;
+    out[n++] = (char) c;
+  }
+  while (n > 0 && out[n - 1] == '_')
+    n--;
+  out[n] = '\0';
+}
+
+static void sb_begin_breakline (SurfBuf * s, const char * name,
+                                const char * type)
+{
+  Brk * b;
+  if (s->oom)
+    return;
+  if (s->nbrk >= s->capbrk) {
+    int ncap = s->capbrk ? s->capbrk * 2 : 64;
+    Brk * nb = (Brk *) realloc (s->brk, (size_t) ncap * sizeof (Brk));
+    if (nb == NULL) {
+      s->oom = 1;
+      return;
+    }
+    s->brk = nb;
+    s->capbrk = ncap;
+  }
+  b = s->brk + s->nbrk++;
+  make_tag (name, b->tag);
+  b->first = s->nbp;
+  b->count = 0;
+  b->proximity = type != NULL && str_ieq (type, "proximity");
+  b->dim = 3;
+  s->inBrk = 1;
+}
+
+/* the numbers of a PntList2D (dim 2) or PntList3D (dim 3) */
+static void sb_add_brk_points (SurfBuf * s, const char * txt, int dim)
+{
+  Brk * b;
+  double v[3];
+  long nnum = 0;
+  int k = 0;
+  char * end;
+
+  if (s->oom || !s->inBrk || s->nbrk == 0)
+    return;
+  b = s->brk + s->nbrk - 1;
+  if (b->count == 0)
+    b->dim = dim;
+  for (;;) {
+    while (*txt == ' ' || *txt == '\t' || *txt == '\r' || *txt == '\n'
+           || *txt == ',')
+      txt++;
+    if (*txt == '\0')
+      break;
+    v[k] = strtod (txt, &end);
+    if (end == txt)
+      break;
+    txt = end;
+    nnum++;
+    if (++k < dim)
+      continue;
+    k = 0;
+    if (s->nbp >= s->capbp) {
+      long ncap = s->capbp ? s->capbp * 2 : 1024;
+      double * np = (double *) realloc (s->bxyz,
+                                        (size_t) ncap * 3 * sizeof (double));
+      if (np == NULL) {
+        s->oom = 1;
+        return;
+      }
+      s->bxyz = np;
+      s->capbp = ncap;
+    }
+    s->bxyz[s->nbp * 3 + 0] = v[0];
+    s->bxyz[s->nbp * 3 + 1] = v[1];
+    s->bxyz[s->nbp * 3 + 2] = dim == 3 ? v[2] : 0.0;
+    s->nbp++;
+    b->count++;
+  }
+  if (k != 0 || (nnum % dim) != 0)
+    s->brkOdd++;
+}
+
+/* --- points sorted by grid cell, to find the TIN point under a breakline
+ * point. Cell numbers are kept as doubles: no overflow for large
+ * coordinates and small tolerances. */
+
+typedef struct {
+  double cx, cy;
+  long   idx;
+} CellEnt;
+
+static int cell_cmp (const void * pa, const void * pb)
+{
+  const CellEnt * a = (const CellEnt *) pa;
+  const CellEnt * b = (const CellEnt *) pb;
+  if (a->cx != b->cx)
+    return a->cx < b->cx ? -1 : 1;
+  if (a->cy != b->cy)
+    return a->cy < b->cy ? -1 : 1;
+  return a->idx < b->idx ? -1 : (a->idx > b->idx ? 1 : 0);
+}
+
+/* nearest point of xyz (N, E in [0], [1]) within tol of (n, e), among the
+ * points listed in ce; -1 if none. tol <= 0: same coordinates only. */
+static long cell_match (const CellEnt * ce, long nce, const double * xyz,
+                        double cell, double tol, double n, double e,
+                        double * dist)
+{
+  double cx = floor (n / cell), cy = floor (e / cell), bestd = 0.0;
+  long best = -1;
+  int i, j;
+
+  for (i = -1; i <= 1; i++)
+    for (j = -1; j <= 1; j++) {
+      double kx = cx + i, ky = cy + j;
+      long lo = 0, hi = nce;
+      while (lo < hi) {                       /* first entry >= (kx, ky) */
+        long mid = (lo + hi) / 2;
+        if (ce[mid].cx < kx || (ce[mid].cx == kx && ce[mid].cy < ky))
+          lo = mid + 1;
+        else
+          hi = mid;
+      }
+      for (; lo < nce && ce[lo].cx == kx && ce[lo].cy == ky; lo++) {
+        long k = ce[lo].idx;
+        double dn = xyz[k * 3 + 0] - n, de = xyz[k * 3 + 1] - e;
+        double d = sqrt (dn * dn + de * de);
+        if (tol > 0.0 ? d > tol : (dn != 0.0 || de != 0.0))
+          continue;
+        if (best < 0 || d < bestd) {
+          best = k;
+          bestd = d;
+        }
+      }
+    }
+  if (dist)
+    *dist = bestd;
+  return best;
+}
+
+/* --- edge table: each vertex pair once, keeping the first direction */
+
+typedef struct { long a, b, idx1; } EdgeEnt;
+
+typedef struct {
   EdgeEnt * eh;
-  long *    fe;           /* 3 edge numbers per face */
-  long *    el;           /* 2 vertex numbers per edge */
-  long *    vnum;         /* point index -> GTS vertex number, 0 = unused */
-  size_t    ecap = 16, j;
-  long      ne = 0, nvused = 0, f, k;
+  size_t    cap;      /* power of 2 */
+  long *    el;       /* 2 point indices per edge, as stored */
+  long      n;
+} EdgeTab;
+
+static size_t et_slot (const EdgeTab * t, long p, long q)
+{
+  long a = p < q ? p : q, b = p < q ? q : p;
+  size_t j = (hash_ul ((unsigned long) a) ^ (hash_ul ((unsigned long) b) * 31))
+    & (t->cap - 1);
+  while (t->eh[j].idx1 != 0 && (t->eh[j].a != a || t->eh[j].b != b))
+    j = (j + 1) & (t->cap - 1);
+  return j;
+}
+
+static long et_find (const EdgeTab * t, long p, long q)
+{
+  size_t j = et_slot (t, p, q);
+  return t->eh[j].idx1 - 1;
+}
+
+static long et_add (EdgeTab * t, long p, long q)
+{
+  size_t j = et_slot (t, p, q);
+  if (t->eh[j].idx1 == 0) {
+    t->eh[j].a = p < q ? p : q;
+    t->eh[j].b = p < q ? q : p;
+    t->eh[j].idx1 = ++t->n;
+    t->el[(t->n - 1) * 2 + 0] = p;
+    t->el[(t->n - 1) * 2 + 1] = q;
+  }
+  return t->eh[j].idx1 - 1;
+}
+
+/* --- crossing constraint edges (in plan), swept along Easting */
+
+typedef struct { double e0, e1; long ei; } Sweep;
+
+static int sweep_cmp (const void * pa, const void * pb)
+{
+  const Sweep * a = (const Sweep *) pa;
+  const Sweep * b = (const Sweep *) pb;
+  if (a->e0 != b->e0)
+    return a->e0 < b->e0 ? -1 : 1;
+  return a->ei < b->ei ? -1 : (a->ei > b->ei ? 1 : 0);
+}
+
+/* > 0: c left of a->b, in x = E, y = N */
+static double orient_en (const double * xyz, long a, long b, long c)
+{
+  const double * pa = xyz + a * 3;
+  const double * pb = xyz + b * 3;
+  const double * pc = xyz + c * 3;
+  return (pb[1] - pa[1]) * (pc[0] - pa[0]) - (pb[0] - pa[0]) * (pc[1] - pa[1]);
+}
+
+static int opposite (double u, double v)
+{
+  return (u > 0.0 && v < 0.0) || (u < 0.0 && v > 0.0);
+}
+
+/* Counts pairs of constraint edges crossing away from a shared point;
+ * prints the first few. Gives up (returns -1) above maxPairs tests. */
+static long count_crossings (const double * xyz, const EdgeTab * t,
+                             const int * econ, const Brk * brk,
+                             const char * file)
+{
+  Sweep * sw;
+  long n = 0, i, j, found = 0, tests = 0;
+  const long maxPairs = 200000000L;
+
+  sw = (Sweep *) malloc (((size_t) t->n + 1) * sizeof (Sweep));
+  if (sw == NULL)
+    return -1;
+  for (i = 0; i < t->n; i++)
+    if (econ[i]) {
+      double e0 = xyz[t->el[i * 2] * 3 + 1], e1 = xyz[t->el[i * 2 + 1] * 3 + 1];
+      sw[n].e0 = e0 < e1 ? e0 : e1;
+      sw[n].e1 = e0 < e1 ? e1 : e0;
+      sw[n].ei = i;
+      n++;
+    }
+  qsort (sw, (size_t) n, sizeof (Sweep), sweep_cmp);
+  for (i = 0; i < n; i++)
+    for (j = i + 1; j < n && sw[j].e0 <= sw[i].e1; j++) {
+      long a = t->el[sw[i].ei * 2], b = t->el[sw[i].ei * 2 + 1];
+      long c = t->el[sw[j].ei * 2], d = t->el[sw[j].ei * 2 + 1];
+      if (++tests > maxPairs) {
+        free (sw);
+        return -1;
+      }
+      if (a == c || a == d || b == c || b == d)
+        continue;
+      if (opposite (orient_en (xyz, a, b, c), orient_en (xyz, a, b, d))
+          && opposite (orient_en (xyz, c, d, a), orient_en (xyz, c, d, b))) {
+        if (found < 5) {
+          const char * t1 = brk[econ[sw[i].ei] - 1].tag;
+          const char * t2 = brk[econ[sw[j].ei] - 1].tag;
+          fprintf (stderr, PROGRAM ": %s: breaklines %s and %s cross "
+                   "without a shared point (near N %.3f E %.3f)\n", file,
+                   t1[0] ? t1 : "(unnamed)", t2[0] ? t2 : "(unnamed)",
+                   0.5 * (xyz[a * 3] + xyz[b * 3]),
+                   0.5 * (xyz[a * 3 + 1] + xyz[b * 3 + 1]));
+        }
+        found++;
+      }
+    }
+  free (sw);
+  return found;
+}
+
+/*
+ * Writes the buffered surface as a GTS file, with the breaklines as
+ * constraint edges (use_brk). May append breakline points to s->xyz.
+ * Returns 1 on success.
+ */
+static int sb_write_gts (SurfBuf * s, int use_brk, double tol,
+                         const char * path, const char * file,
+                         long * nv_out, long * ne_out, BrkStats * st)
+{
+  EdgeTab   et;
+  long *    fe = NULL;      /* 3 edge numbers per face */
+  long *    vnum = NULL;    /* point index -> GTS vertex number, 0 = unused */
+  long *    bmap = NULL;    /* breakline point -> point index */
+  int *     econ = NULL;    /* edge -> breakline + 1, 0 = plain edge */
+  int *     euse = NULL;    /* edge -> number of faces */
+  long *    adjs = NULL;    /* adjacency (CSR) of the face edges */
+  long *    adj = NULL;
+  long *    path_v = NULL;  /* vertices of a walk along a breakline */
+  CellEnt * ce = NULL;
+  long      nvused = 0, nvTin = s->nv, nbmax, maxE, f, k, i, b;
+  long      pathcap = 0, faceEdges;
+  size_t    ecap = 16;
+  double    cell = tol > 0.0 ? tol : 1.0;
   FILE *    fp;
   char      b1[64], b2[64], b3[64];
-  int       err;
+  int       err, ok = 0, faceless = s->nf == 0;
 
-  while (ecap < (size_t) s->nf * 4 + 16)   /* more than the 3 per face */
+  memset (st, 0, sizeof (*st));
+  memset (&et, 0, sizeof (et));
+  if (!use_brk)
+    s->nbrk = 0;
+  nbmax = use_brk ? s->nbp : 0;
+  maxE = s->nf * 3 + nbmax + 1;
+  while (ecap < (size_t) maxE * 2 + 16)
     ecap *= 2;
-  eh = (EdgeEnt *) calloc (ecap, sizeof (EdgeEnt));
-  fe = (long *) malloc (((size_t) s->nf * 3 + 1) * sizeof (long));
-  el = (long *) malloc (((size_t) s->nf * 6 + 2) * sizeof (long));
-  vnum = (long *) calloc ((size_t) s->nv + 1, sizeof (long));
-  if (eh == NULL || fe == NULL || el == NULL || vnum == NULL) {
-    free (eh); free (fe); free (el); free (vnum);
-    fprintf (stderr, PROGRAM ": out of memory writing %s\n", path);
-    return 0;
+
+  /* room for every breakline point to be added as a new point */
+  if (nbmax > 0 && s->nv + nbmax > s->capv) {
+    double * np = (double *) realloc (s->xyz, (size_t) (s->nv + nbmax)
+                                      * 3 * sizeof (double));
+    if (np == NULL)
+      goto oom;
+    s->xyz = np;
+    s->capv = s->nv + nbmax;
   }
 
-  /* vertices: the points used by a face, in the order of the file */
-  for (k = 0; k < s->nf * 3; k++)
-    vnum[s->tri[k]] = 1;
-  for (k = 0; k < s->nv; k++)
-    if (vnum[k])
-      vnum[k] = ++nvused;
+  et.cap = ecap;
+  et.eh = (EdgeEnt *) calloc (ecap, sizeof (EdgeEnt));
+  et.el = (long *) malloc (((size_t) maxE * 2 + 2) * sizeof (long));
+  fe = (long *) malloc (((size_t) s->nf * 3 + 1) * sizeof (long));
+  econ = (int *) calloc ((size_t) maxE + 1, sizeof (int));
+  euse = (int *) calloc ((size_t) maxE + 1, sizeof (int));
+  bmap = (long *) malloc (((size_t) nbmax + 1) * sizeof (long));
+  if (et.eh == NULL || et.el == NULL || fe == NULL || econ == NULL
+      || euse == NULL || bmap == NULL)
+    goto oom;
 
-  /* edges: each one once, in the order and direction first met */
+  /* ---- breakline points -> TIN points (or new points) */
+  if (nbmax > 0) {
+    long nnew = 0;
+    double d;
+
+    ce = (CellEnt *) malloc (((size_t) (nvTin > nbmax ? nvTin : nbmax) + 1)
+                             * sizeof (CellEnt));
+    if (ce == NULL)
+      goto oom;
+    for (k = 0; k < nvTin; k++) {
+      ce[k].cx = floor (s->xyz[k * 3] / cell);
+      ce[k].cy = floor (s->xyz[k * 3 + 1] / cell);
+      ce[k].idx = k;
+    }
+    qsort (ce, (size_t) nvTin, sizeof (CellEnt), cell_cmp);
+    for (i = 0; i < s->nbp; i++) {
+      const double * p = s->bxyz + i * 3;
+      bmap[i] = cell_match (ce, nvTin, s->xyz, cell, tol, p[0], p[1], &d);
+      if (bmap[i] >= 0 && d > 0.0)
+        st->snapped++;
+    }
+    /* proximity points and the dimension of each point */
+    for (b = 0; b < s->nbrk; b++) {
+      const Brk * br = s->brk + b;
+      for (i = br->first; i < br->first + br->count; i++) {
+        if (bmap[i] >= 0 && br->dim == 3) {
+          double dz = fabs (s->bxyz[i * 3 + 2] - s->xyz[bmap[i] * 3 + 2]);
+          if (dz > (tol > 0.0 ? tol : 0.0)) {
+            st->zdiff++;
+            if (dz > st->zdiffMax)
+              st->zdiffMax = dz;
+          }
+        }
+        if (br->proximity && bmap[i] < 0 && !faceless) {
+          bmap[i] = -2;                       /* not added: no constraint */
+          st->proxPts++;
+        }
+      }
+    }
+    /* points with no TIN point: added once, shared by breaklines that
+     * meet there (a closed breakline, two breaklines at one point) */
+    for (i = 0; i < s->nbp; i++)
+      if (bmap[i] == -1) {
+        ce[nnew].cx = floor (s->bxyz[i * 3] / cell);
+        ce[nnew].cy = floor (s->bxyz[i * 3 + 1] / cell);
+        ce[nnew].idx = i;
+        nnew++;
+      }
+    qsort (ce, (size_t) nnew, sizeof (CellEnt), cell_cmp);
+    for (i = 0; i < s->nbp; i++) {
+      double cx, cy;
+      int di, dj;
+      if (bmap[i] != -1)
+        continue;
+      bmap[i] = s->nv;
+      s->xyz[s->nv * 3 + 0] = s->bxyz[i * 3 + 0];
+      s->xyz[s->nv * 3 + 1] = s->bxyz[i * 3 + 1];
+      s->xyz[s->nv * 3 + 2] = s->bxyz[i * 3 + 2];
+      s->nv++;
+      st->added++;
+      /* later breakline points at the same place use the same point */
+      cx = floor (s->bxyz[i * 3] / cell);
+      cy = floor (s->bxyz[i * 3 + 1] / cell);
+      for (di = -1; di <= 1; di++)
+        for (dj = -1; dj <= 1; dj++) {
+          double kx = cx + di, ky = cy + dj;
+          long lo = 0, hi = nnew;
+          while (lo < hi) {
+            long mid = (lo + hi) / 2;
+            if (ce[mid].cx < kx || (ce[mid].cx == kx && ce[mid].cy < ky))
+              lo = mid + 1;
+            else
+              hi = mid;
+          }
+          for (; lo < nnew && ce[lo].cx == kx && ce[lo].cy == ky; lo++) {
+            long j = ce[lo].idx;
+            double dn = s->bxyz[j * 3] - s->bxyz[i * 3];
+            double de = s->bxyz[j * 3 + 1] - s->bxyz[i * 3 + 1];
+            if (bmap[j] == -1 && (tol > 0.0 ? sqrt (dn * dn + de * de) <= tol
+                                              : (dn == 0.0 && de == 0.0)))
+              bmap[j] = bmap[i];
+          }
+        }
+    }
+    free (ce);
+    ce = NULL;
+  }
+
+  vnum = (long *) calloc ((size_t) s->nv + 1, sizeof (long));
+  if (vnum == NULL)
+    goto oom;
+
+  /* ---- edges of the faces: each one once, in the order and direction
+   * first met */
   for (f = 0; f < s->nf; f++)
     for (k = 0; k < 3; k++) {
       long p = s->tri[f * 3 + k];
       long q = s->tri[f * 3 + (k + 1) % 3];
-      long a = p < q ? p : q, b = p < q ? q : p;
-      j = (hash_ul ((unsigned long) a) ^ (hash_ul ((unsigned long) b) * 31))
-        & (ecap - 1);
-      while (eh[j].idx1 != 0 && (eh[j].a != a || eh[j].b != b))
-        j = (j + 1) & (ecap - 1);
-      if (eh[j].idx1 == 0) {
-        eh[j].a = a;
-        eh[j].b = b;
-        eh[j].idx1 = ++ne;
-        el[(ne - 1) * 2 + 0] = p;
-        el[(ne - 1) * 2 + 1] = q;
-      }
-      fe[f * 3 + k] = eh[j].idx1;
+      long e = et_add (&et, p, q);
+      fe[f * 3 + k] = e + 1;
+      euse[e]++;
     }
+  faceEdges = et.n;
+  for (k = 0; k < faceEdges; k++)
+    if (euse[k] > 2)
+      st->nonManifold++;
+
+  /* adjacency of the face edges, for walking along a breakline */
+  adjs = (long *) calloc ((size_t) s->nv + 2, sizeof (long));
+  adj = (long *) malloc (((size_t) faceEdges * 2 + 1) * sizeof (long));
+  if (adjs == NULL || adj == NULL)
+    goto oom;
+  for (k = 0; k < faceEdges; k++) {
+    adjs[et.el[k * 2] + 1]++;
+    adjs[et.el[k * 2 + 1] + 1]++;
+  }
+  for (k = 0; k < s->nv; k++)
+    adjs[k + 1] += adjs[k];
+  {
+    long * fill = (long *) malloc (((size_t) s->nv + 1) * sizeof (long));
+    if (fill == NULL)
+      goto oom;
+    memcpy (fill, adjs, (size_t) s->nv * sizeof (long));
+    for (k = 0; k < faceEdges; k++) {
+      long p = et.el[k * 2], q = et.el[k * 2 + 1];
+      adj[fill[p]++] = q;
+      adj[fill[q]++] = p;
+    }
+    free (fill);
+  }
+
+  /* ---- breakline segments -> constraint edges */
+  for (b = 0; b < s->nbrk; b++) {
+    const Brk * br = s->brk + b;
+    if (br->count == 0)
+      st->empty++;
+    if (br->proximity)
+      continue;
+    for (i = br->first; i + 1 < br->first + br->count; i++) {
+      long p = bmap[i], q = bmap[i + 1], cur, npath = 0, e, steps = 0;
+      double dn, de, len, tcur = 0.0, ptol;
+      if (p < 0 || q < 0 || p == q)
+        continue;
+      st->segs++;
+      dn = s->xyz[q * 3] - s->xyz[p * 3];
+      de = s->xyz[q * 3 + 1] - s->xyz[p * 3 + 1];
+      len = sqrt (dn * dn + de * de);
+      ptol = tol > 0.0 ? tol : 1e-9 * len;
+
+      /* walk from p to q along face edges through points on the segment */
+      if (pathcap < 64) {
+        long * np = (long *) realloc (path_v, 64 * sizeof (long));
+        if (np == NULL)
+          goto oom;
+        path_v = np;
+        pathcap = 64;
+      }
+      path_v[npath++] = p;
+      cur = p;
+      while (cur != q && len > 0.0) {
+        long best = -1;
+        double bestt = len;
+        if (et_find (&et, cur, q) >= 0 && et_find (&et, cur, q) < faceEdges)
+          best = q;
+        else
+          for (k = adjs[cur]; k < adjs[cur + 1]; k++) {
+            long c = adj[k];
+            double cn = s->xyz[c * 3] - s->xyz[p * 3];
+            double cee = s->xyz[c * 3 + 1] - s->xyz[p * 3 + 1];
+            double t = (cn * dn + cee * de) / len;
+            double perp = fabs (cn * de - cee * dn) / len;
+            if (perp <= ptol && t > tcur + 1e-12 * len && t < bestt) {
+              best = c;
+              bestt = t;
+            }
+          }
+        if (best < 0 || ++steps > s->nv)
+          break;
+        if (npath >= pathcap) {
+          long * np = (long *) realloc (path_v, (size_t) pathcap * 2
+                                        * sizeof (long));
+          if (np == NULL)
+            goto oom;
+          path_v = np;
+          pathcap *= 2;
+        }
+        path_v[npath++] = best;
+        cur = best;
+        tcur = best == q ? len : bestt;
+      }
+
+      if (cur == q) {                         /* on TIN edges */
+        if (npath > 2)
+          st->walked++;
+        for (k = 0; k + 1 < npath; k++) {
+          e = et_find (&et, path_v[k], path_v[k + 1]);
+          if (econ[e]) {
+            st->shared++;
+            continue;
+          }
+          econ[e] = (int) b + 1;
+          et.el[e * 2] = path_v[k];          /* breakline direction */
+          et.el[e * 2 + 1] = path_v[k + 1];
+          st->marked++;
+        }
+      }
+      else {                                  /* an extra edge */
+        e = et_find (&et, p, q);
+        if (e >= 0 && econ[e]) {
+          st->shared++;
+          continue;
+        }
+        if (e < 0)
+          e = et_add (&et, p, q);
+        econ[e] = (int) b + 1;
+        et.el[e * 2] = p;
+        et.el[e * 2 + 1] = q;
+        st->extra++;
+      }
+    }
+  }
+
+  /* ---- vertices: the points used by a face or a constraint (all points
+   * of a surface without faces), in the order of the file; added points
+   * last */
+  for (k = 0; k < s->nf * 3; k++)
+    vnum[s->tri[k]] = 1;
+  for (k = faceEdges; k < et.n; k++) {
+    vnum[et.el[k * 2]] = 1;
+    vnum[et.el[k * 2 + 1]] = 1;
+  }
+  if (faceless)
+    for (k = 0; k < s->nv; k++)
+      vnum[k] = 1;
+  for (k = 0; k < s->nv; k++)
+    if (vnum[k])
+      vnum[k] = ++nvused;
+
+  if (s->nbrk > 0 && et.n > 0) {
+    st->crossings = count_crossings (s->xyz, &et, econ, s->brk, file);
+    if (st->crossings < 0) {
+      st->crossings = 0;
+      st->crossSkipped = 1;
+    }
+  }
 
   fp = fopen (path, "w");
   if (fp == NULL) {
     fprintf (stderr, PROGRAM ": cannot create %s\n", path);
-    free (eh); free (fe); free (el); free (vnum);
-    return 0;
+    goto done;
   }
-  fprintf (fp, "%ld %ld %ld\n", nvused, ne, s->nf);
+  fprintf (fp, "%ld %ld %ld\n", nvused, et.n, s->nf);
   for (k = 0; k < s->nv; k++)
     if (vnum[k])
       fprintf (fp, "%s %s %s\n",
                fmt_num (s->xyz[k * 3 + 1], b1),     /* x = Easting  */
                fmt_num (s->xyz[k * 3 + 0], b2),     /* y = Northing */
                fmt_num (s->xyz[k * 3 + 2], b3));    /* z            */
-  for (k = 0; k < ne; k++)
-    fprintf (fp, "%ld %ld\n", vnum[el[k * 2]], vnum[el[k * 2 + 1]]);
+  for (k = 0; k < et.n; k++) {
+    fprintf (fp, "%ld %ld", vnum[et.el[k * 2]], vnum[et.el[k * 2 + 1]]);
+    if (econ[k] && !faceless) {               /* faceless: 'delaunay' input */
+      const char * tag = s->brk[econ[k] - 1].tag;
+      if (tag[0])
+        fprintf (fp, " C:%s", tag);
+      else
+        fprintf (fp, " C");
+    }
+    fputc ('\n', fp);
+  }
   for (f = 0; f < s->nf; f++)
     fprintf (fp, "%ld %ld %ld\n", fe[f * 3], fe[f * 3 + 1], fe[f * 3 + 2]);
   err = ferror (fp);
   if (fclose (fp) != 0)
     err = 1;
-  free (eh); free (fe); free (el); free (vnum);
   if (err) {
     fprintf (stderr, PROGRAM ": write error on %s\n", path);
-    return 0;
+    goto done;
   }
   *nv_out = nvused;
-  *ne_out = ne;
-  return 1;
+  *ne_out = et.n;
+  ok = 1;
+  goto done;
+
+oom:
+  fprintf (stderr, PROGRAM ": out of memory writing %s\n", path);
+done:
+  free (et.eh); free (et.el); free (fe); free (vnum); free (bmap);
+  free (econ); free (euse); free (adjs); free (adj); free (path_v); free (ce);
+  return ok;
 }
 
 /* ====================================================================
@@ -1036,6 +1629,8 @@ typedef struct {
   int     keep_invisible;
   int     keep_order;
   int     verbose;
+  int     no_breaklines;
+  double  tol;
 
   /* header, printed with -v */
   char    lxVersion[NAME_LEN];
@@ -1045,6 +1640,7 @@ typedef struct {
   char    csName[STR_LEN], csEpsg[NAME_LEN];
 
   /* current surface */
+  int     inSurf;
   int     nSurf;
   char    surfName[STR_LEN];
   char    surfFile[NAME_LEN + 16];
@@ -1072,8 +1668,14 @@ static void end_surface (Ctx * x)
   char path[PATH_LEN + NAME_LEN + 32];
   char b1[64], b2[64];
   long nv = 0, ne = 0;
+  int b, constraints = 0;
+  BrkStats st;
 
   sprintf (path, "%s%s.gts", x->prefix, x->surfFile);
+  if (!x->no_breaklines)
+    for (b = 0; b < s->nbrk; b++)
+      if (!s->brk[b].proximity && s->brk[b].count > 1)
+        constraints = 1;
 
   if (x->verbose) {
     printf ("Surface %d: \"%s\"  points=%ld  faces=%ld", x->nSurf,
@@ -1081,6 +1683,9 @@ static void end_surface (Ctx * x)
     if (x->sPts > 0)
       printf ("  z=[%s .. %s]", fmt_num (x->zmin, b1),
               fmt_num (x->zmax, b2));
+    if (s->nbrk > 0)
+      printf ("  breaklines=%d%s", s->nbrk,
+              x->no_breaklines ? " (ignored: -b)" : "");
     printf ("\n");
   }
 
@@ -1096,6 +1701,9 @@ static void end_surface (Ctx * x)
   if (s->dupId)
     fprintf (stderr, PROGRAM ": %s: %ld duplicate point id(s), the last "
              "one used\n", x->surfFile, s->dupId);
+  if (s->brkOdd && !x->no_breaklines)
+    fprintf (stderr, PROGRAM ": %s: %ld breakline point list(s) end with "
+             "an incomplete point, ignored\n", x->surfFile, s->brkOdd);
 
   if (s->oom) {
     fprintf (stderr, PROGRAM ": out of memory reading surface \"%s\"; "
@@ -1103,7 +1711,7 @@ static void end_surface (Ctx * x)
     x->err = 1;
     x->nSkipped++;
   }
-  else if (s->nf == 0) {
+  else if (s->nf == 0 && !constraints) {
     fprintf (stderr, PROGRAM ": surface \"%s\" has no faces; "
              "%s not written\n", x->surfName, path);
     x->nSkipped++;
@@ -1111,17 +1719,64 @@ static void end_surface (Ctx * x)
   else {
     if (!x->keep_order)
       sb_orient_up (s);
-    if (sb_write_gts (s, path, &nv, &ne)) {
-      printf ("%s: %ld vertices, %ld edges, %ld faces\n", path, nv, ne,
+    if (sb_write_gts (s, !x->no_breaklines, x->tol, path, x->surfFile,
+                      &nv, &ne, &st)) {
+      printf ("%s: %ld vertices, %ld edges, %ld faces", path, nv, ne,
               s->nf);
+      if (st.marked + st.extra > 0)
+        printf (", %ld constraint edges", st.marked + st.extra);
+      printf ("\n");
       x->nWritten++;
+      if (s->nf == 0)
+        printf ("  no faces: written as GTS 'delaunay' input (points and "
+                "breakline edges, every edge a constraint)\n");
       if (x->verbose) {
         if (s->invis)
           printf ("  %ld invisible face(s) left out (-i keeps them)\n",
                   s->invis);
         if (s->flipped)
           printf ("  %ld face(s) turned to face up\n", s->flipped);
+        if (st.segs > 0)
+          printf ("  %ld breakline segment(s): %ld TIN edge(s) marked C, "
+                  "%ld segment(s) along several TIN edges\n",
+                  st.segs, st.marked, st.walked);
+        if (st.snapped)
+          printf ("  %ld breakline point(s) matched a TIN point within "
+                  "the tolerance\n", st.snapped);
+        if (st.shared)
+          printf ("  %ld segment(s) on edges already marked by another "
+                  "breakline\n", st.shared);
+        if (st.proxPts)
+          printf ("  %ld proximity breakline point(s) off the TIN "
+                  "ignored\n", st.proxPts);
       }
+      if (st.added)
+        fprintf (stderr, PROGRAM ": %s: %ld breakline point(s) are not TIN "
+                 "points: added as vertices\n", x->surfFile, st.added);
+      if (st.extra && s->nf > 0)
+        fprintf (stderr, PROGRAM ": %s: %ld breakline segment(s) do not "
+                 "follow TIN edges: written as constraint edges outside "
+                 "the faces (re-triangulate to honour them)\n",
+                 x->surfFile, st.extra);
+      if (st.zdiff)
+        fprintf (stderr, PROGRAM ": %s: %ld breakline point(s) differ in "
+                 "elevation from their TIN point (up to %s); the TIN "
+                 "elevation is kept\n", x->surfFile, st.zdiff,
+                 fmt_num (st.zdiffMax, b1));
+      if (st.crossings)
+        fprintf (stderr, PROGRAM ": %s: %ld pair(s) of breakline edges "
+                 "cross without a shared point\n", x->surfFile,
+                 st.crossings);
+      if (st.crossSkipped)
+        fprintf (stderr, PROGRAM ": %s: too many breakline edges to check "
+                 "for crossings\n", x->surfFile);
+      if (st.nonManifold)
+        fprintf (stderr, PROGRAM ": %s: %ld edge(s) are used by more than "
+                 "two faces (overlapping faces)\n", x->surfFile,
+                 st.nonManifold);
+      if (st.empty)
+        fprintf (stderr, PROGRAM ": %s: %ld breakline(s) without points\n",
+                 x->surfFile, st.empty);
     }
     else {
       x->err = 1;
@@ -1175,8 +1830,13 @@ static int on_start (void * ud, const char * qname, const char ** attrs)
     x->sPts = x->sFaces = 0;
     x->zmin = 1e300;
     x->zmax = -1e300;
+    x->inSurf = 1;
     sb_reset (&x->sb);
   }
+  else if (strcmp (name, "Breakline") == 0 && strcmp (par, "Breaklines") == 0
+           && x->inSurf)
+    sb_begin_breakline (&x->sb, xml_attr (attrs, "name"),
+                        xml_attr (attrs, "brkType"));
   else if (strcmp (name, "P") == 0 && strcmp (par, "Pnts") == 0)
     copy_str (x->pId, xml_attr (attrs, "id"), sizeof (x->pId));
   else if (strcmp (name, "F") == 0 && strcmp (par, "Faces") == 0) {
@@ -1242,8 +1902,16 @@ static int on_end (void * ud, const char * qname)
     else
       x->sb.badRef++;
   }
-  else if (strcmp (name, "Surface") == 0)
+  else if (x->inSurf && (strcmp (name, "PntList3D") == 0
+                         || strcmp (name, "PntList2D") == 0)
+           && strcmp (parent_of (x), "Breakline") == 0)
+    sb_add_brk_points (&x->sb, txt, name[7] == '2' ? 2 : 3);
+  else if (strcmp (name, "Breakline") == 0)
+    x->sb.inBrk = 0;
+  else if (strcmp (name, "Surface") == 0) {
     end_surface (x);
+    x->inSurf = 0;
+  }
 
   x->depth--;
   x->tn = 0;
@@ -1269,13 +1937,19 @@ static void usage (FILE * fp)
     "                              e.g. out/ or job1_\n"
     "  -i         --invisible      keep invisible faces (i=\"1\")\n"
     "  -k         --keep-order     keep the vertex order of the LandXML\n"
-    "                              faces (default: all faces face up)\n"
+    "                              faces (default: all faces face up)\n");
+  fprintf (fp,
+    "  -b         --no-breaklines  ignore breaklines (no constraint edges)\n"
+    "  -e TOL     --tolerance=TOL  distance (in plan, file units) within\n"
+    "                              which a breakline point matches a TIN\n"
+    "                              point (default 0.001; 0: exact)\n"
     "  -v         --verbose        print the file header and surface\n"
     "                              statistics\n"
     "  -h         --help           display this help and exit\n"
     "\n");
   fprintf (fp,
-    "GTS coordinates are x = Easting, y = Northing, z = Elevation.\n");
+    "GTS coordinates are x = Easting, y = Northing, z = Elevation.\n"
+    "Breakline edges are written as constraints: \"v1 v2 C:<name>\".\n");
 }
 
 int main (int argc, char * argv[])
@@ -1293,6 +1967,7 @@ int main (int argc, char * argv[])
     fprintf (stderr, PROGRAM ": out of memory\n");
     return 1;
   }
+  x->tol = 0.001;
 
   while (c != EOF) {
 #ifdef HAVE_GETOPT_LONG
@@ -1300,15 +1975,17 @@ int main (int argc, char * argv[])
       {"prefix", required_argument, NULL, 'o'},
       {"invisible", no_argument, NULL, 'i'},
       {"keep-order", no_argument, NULL, 'k'},
+      {"no-breaklines", no_argument, NULL, 'b'},
+      {"tolerance", required_argument, NULL, 'e'},
       {"verbose", no_argument, NULL, 'v'},
       {"help", no_argument, NULL, 'h'},
       { NULL, 0, NULL, 0 }
     };
     int option_index = 0;
-    switch ((c = getopt_long (argc, argv, "o:ikvh",
+    switch ((c = getopt_long (argc, argv, "o:ikbe:vh",
                               long_options, &option_index))) {
 #else /* not HAVE_GETOPT_LONG */
-    switch ((c = getopt (argc, argv, "o:ikvh"))) {
+    switch ((c = getopt (argc, argv, "o:ikbe:vh"))) {
 #endif /* not HAVE_GETOPT_LONG */
     case 'o': /* prefix */
       copy_str (x->prefix, optarg, sizeof (x->prefix));
@@ -1319,6 +1996,19 @@ int main (int argc, char * argv[])
     case 'k': /* keep-order */
       x->keep_order = 1;
       break;
+    case 'b': /* no-breaklines */
+      x->no_breaklines = 1;
+      break;
+    case 'e': { /* tolerance */
+      char * end;
+      x->tol = strtod (optarg, &end);
+      if (end == optarg || *end != '\0' || x->tol < 0.0) {
+        fprintf (stderr, PROGRAM ": invalid tolerance `%s'\n", optarg);
+        free (x);
+        return 1;
+      }
+      break;
+    }
     case 'v': /* verbose */
       x->verbose = 1;
       break;

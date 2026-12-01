@@ -1,0 +1,85 @@
+## Makefile for building the GTS test programs with Microsoft C
+## Use: nmake -f maketests32.msc check
+
+################################################################
+
+# Nothing much configurable below
+
+# Change this to wherever you want to install the DLLs. This directory
+# should be in your PATH.
+BIN = C:\bin32
+
+
+# No general LDFLAGS needed
+LDFLAGS = /link
+INSTALL = copy
+CP = copy
+RM = del
+
+# cl -? describes the options
+CC = cl -fp:precise -W3 -MD -nologo
+#CC = cl -G5 -GF -Ox -W3 -MD -nologo
+
+# No general LDFLAGS needed
+LDFLAGS = /link
+
+
+GTS_VER = 0.7.6.32
+
+GLIB_PREFIX = C:\dev\glib-dev_2.26.1-1_win32
+GLIB_VERSION = 2.0
+
+# Compiler and Linker flags for x32
+CFLAGSG = /I. -DHAVE_CONFIG_H /nologo /O2 /W3 /MD \
+         /I"$(GLIB_PREFIX)\include\glib-$(GLIB_VERSION)"\
+         /I"$(GLIB_PREFIX)\lib\glib-$(GLIB_VERSION)\include"
+
+LIBS = "$(GLIB_PREFIX)\lib\glib-$(GLIB_VERSION).lib"\
+       "$(GLIB_PREFIX)\lib\gobject-$(GLIB_VERSION).lib"\
+	   "$(GLIB_PREFIX)\lib\gio-$(GLIB_VERSION).lib"\
+       "$(BIN)\GTS-$(GTS_VER).lib"
+
+
+
+
+
+
+CFLAGS = -I. -I $(BIN) -DHAVE_CONFIG_H -DHAVE_GETOPT_H -DHAVE_GETOPT_LONG -DNATIVE_WIN32 -fp:precise -W3 -MD -nologo
+
+
+
+TESTS = \
+    gtsset.c	\
+	.\..\test\boolean\gtsset.exe	\
+	.\..\test\boolean\boole.exe     \
+    .\..\test\boolean\cubes.exe	\
+	.\..\test\coarsen\c1.exe	\
+	.\..\test\coarsen\c2.exe	\
+	.\..\test\coarsen\c3.exe	\
+	.\..\test\coarsen\cartesian.exe	\
+	.\..\test\coarsen\double_prism.exe	\
+	.\..\test\delaunay\cartesian.exe	\
+	.\..\test\delaunay\random.exe	\
+	.\..\test\qedge\crusttest.exe	\
+	.\..\test\qedge\qetest.exe	\
+	.\..\test\qedge\terraintest.exe	
+
+
+all : \
+    config.h \
+	$(TESTS)
+
+gtsset.c :
+    $(CP) .\..\test\boolean\set.c .\..\test\boolean\gtsset.c
+
+config.h: 
+	$(CP) .\..\src\config.h.win32 .\config.h
+
+.c.exe :
+	$(CC) $(CFLAGS) -c $<
+	$(CC) $(CFLAGS) -Fe$@ $<  $(LIBS) $(LDFLAGS) /subsystem:console
+
+
+clean:
+	del *.obj
+	
